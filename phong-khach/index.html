@@ -196,6 +196,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--accent)}
   .crop.tree{max-width:300px;justify-self:center}
   .books{gap:16px 12px;justify-content:center}
   .bk{width:calc(33.33% - 12px);max-width:112px}
+  .gifts>.inside,.books>.inside{flex:0 0 100%;margin:0;max-width:none}
   .bk .t{font-size:10px}
   .foot{margin-top:80px}
 }
@@ -441,6 +442,24 @@ const LOI = { thieu: "Bạn viết vài dòng rồi hãy gửi nhé.", dangGui: 
 
   /* Quà dưới gốc cây */
   const gifts = document.getElementById("gifts"), inside = document.getElementById("inside");
+  /* Trên điện thoại, tấm thiệp mở ngay dưới hàng chứa món vừa chạm; nếu còn lọt dưới mép màn hình thì trang nhích lên vừa đủ */
+  const nhaThu = inside.parentNode, dienThoai = window.matchMedia("(max-width:900px)");
+  function datThu(nut){
+    if (!dienThoai.matches){ if (inside.parentNode !== nhaThu) nhaThu.appendChild(inside); return; }
+    inside.style.display = "none";
+    const hang = nut.parentNode; let cuoi = nut;
+    Array.prototype.forEach.call(hang.children, function(c){ if (c !== inside && c.offsetTop === nut.offsetTop) cuoi = c; });
+    cuoi.after(inside);
+    inside.style.display = "";
+    requestAnimationFrame(function(){
+      const r = inside.getBoundingClientRect(), du = r.bottom - window.innerHeight + 20;
+      if (du > 0){
+        const nhe = window.matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth";
+        window.scrollBy({ top: Math.min(du, r.top - 16), behavior: nhe });
+      }
+    });
+  }
+  dienThoai.addEventListener("change", function(){ if (!dienThoai.matches && inside.parentNode !== nhaThu) nhaThu.appendChild(inside); });
   QUA.forEach(function(q){
     const b = document.createElement("button");
     b.className = "gift"; b.type = "button"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "Mở gói quà " + q.ten);
@@ -454,7 +473,7 @@ const LOI = { thieu: "Bạn viết vài dòng rồi hãy gửi nhé.", dangGui: 
       const h = document.createElement("h3"); h.textContent = q.ten;
       const p = document.createElement("p"); p.textContent = q.loi;
       const a = document.createElement("a"); a.className = "textlink"; a.href = q.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Nhận quà ↗";
-      inside.append(h, p, a); inside.hidden = false;
+      inside.append(h, p, a); inside.hidden = false; datThu(b);
     });
     gifts.appendChild(b);
   });
@@ -480,7 +499,7 @@ const LOI = { thieu: "Bạn viết vài dòng rồi hãy gửi nhé.", dangGui: 
       const by = document.createElement("p"); by.className = "by"; by.textContent = q.tacgia;
       const p = document.createElement("p"); p.textContent = q.loi;
       const a = document.createElement("a"); a.className = "textlink"; a.href = q.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Mở sách ↗";
-      inside.append(h, by, p, a); inside.hidden = false;
+      inside.append(h, by, p, a); inside.hidden = false; datThu(b);
     });
     books.appendChild(b);
   });
