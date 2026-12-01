@@ -497,8 +497,8 @@ var Dust=(function(){
   function say(m){ warn.textContent=m; }
   function val(id){ return document.getElementById(id).value; }
 
-  /* lối vào gợi sẵn từ đường link: ?tu=dau-cham | hanh-trinh */
-  var FROM={'dau-cham':'Dấu chấm đầu tiên','hanh-trinh':'Trang hành trình My Treasure Map'};
+  /* lối vào gợi sẵn từ đường link: ?tu=dau-cham | thu-duc-ket (từ thư đúc kết) | hanh-trinh */
+  var FROM={'dau-cham':'Dấu chấm đầu tiên','thu-duc-ket':'Dấu chấm đầu tiên','hanh-trinh':'Trang hành trình My Treasure Map'};
   var tu=(new URLSearchParams(location.search)).get('tu');
   if(tu&&FROM[tu]){ var r=document.querySelector('input[name=from][value="'+FROM[tu]+'"]'); if(r) r.checked=true; }
   var ref=document.referrer||'';

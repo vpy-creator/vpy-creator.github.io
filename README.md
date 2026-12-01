@@ -1,55 +1,62 @@
-# Ngôi nhà của Vũ Phi Yên · vpy-creator.github.io
+# Ngôi nhà của Vũ Phi Yên · phiyenvu.com
 
-Trang web cá nhân, dựng bằng HTML tĩnh, mỗi căn phòng là một thư mục riêng.
+Trang web cá nhân, dựng bằng HTML tĩnh trên GitHub Pages, mỗi căn phòng là một thư mục riêng. Tên miền chính là `phiyenvu.com` (file `CNAME`); địa chỉ `vpy-creator.github.io` và `my-treasure-map.vercel.app` đều chuyển hướng về đây.
 
 ## Cây thư mục
 
 ```
 vpy-creator.github.io/
 ├── index.html              Hiên nhà (trang chủ)
-├── assets/                 ảnh và nhạc của hiên nhà
-│   ├── ban-tra.webp        ảnh bàn trà (nền cho tấm thiệp)
-│   ├── yen.webp            chân dung Yên ở đầu hiên nhà
-│   ├── sach/               bìa các cuốn sách Yên viết và dịch (phần Đọc cùng Yên)
-│   └── hien-nha.mp3        nhạc hiên nhà
-├── phong-khach/           Phòng khách (bảng khóa học, tủ sách, cửa sổ, cây quà tặng, hộp thư)
-│   ├── index.html
-│   └── assets/             tranh ban ngày và buổi tối, nhạc phòng khách, sach-qua/ (bìa sách thắt nơ dưới gốc mộc lan)
-├── phong-tuong-lai/        Phòng Tương lai
-│   ├── index.html
-│   └── assets/
+├── assets/                 ảnh và nhạc của hiên nhà: bàn trà, chân dung, bìa sách (sach/), nhạc
+├── phong-khach/            Phòng khách (bảng khóa học, tủ sách, cửa sổ, cây quà tặng, hộp thư)
+├── phong-tuong-lai/        Phòng Tương lai (song ngữ Việt và Anh)
 ├── my-treasure-map/        My Treasure Map (trang khóa học)
-│   ├── index.html
-│   ├── dau-cham-dau-tien/  món quà Dấu chấm đầu tiên (thiếp về Google Sheet qua Apps Script)
-│   ├── viet-cho-yen/       hộp thư của hành trình (cùng sổ với Dấu chấm đầu tiên, tab Thông điệp)
-│   └── assets/             ảnh bản đồ buổi sớm, sổ thực địa, bàn tròn, tranh bản đồ, nhạc lên đường, nhạc nền món quà
-├── soul-of-life/           Soul of Life (trang khóa học, chàm đêm và ngọc lục)
-│   ├── index.html
-│   └── assets/             cây trong đêm, bàn đêm ánh nến
+│   ├── dau-cham-dau-tien/  món quà Dấu chấm đầu tiên (thiếp về Sheet, thư đúc kết gửi cho người làm)
+│   ├── viet-cho-yen/       hộp thư của hành trình (vào tab "Thông điệp" cùng Sheet với món quà)
+│   └── assets/
+├── soul-of-life/           Soul of Life (trang khóa học, có form Đăng ký giữ chỗ và form Viết cho Yên)
+├── tools/kiem-ga.sh        kiểm và gắn thẻ Google Analytics
+├── .github/workflows/      workflow tự gắn thẻ Analytics cho trang mới
 ├── .nojekyll               GitHub Pages phục vụ file y nguyên, bỏ qua Jekyll
 └── README.md
 ```
 
 Địa chỉ khi lên mạng:
 
-- Hiên nhà: `https://vpy-creator.github.io/`
-- Phòng khách: `https://vpy-creator.github.io/phong-khach/`
-- Phòng Tương lai: `https://vpy-creator.github.io/phong-tuong-lai/`
-- My Treasure Map: `https://vpy-creator.github.io/my-treasure-map/`
+- Hiên nhà: `https://phiyenvu.com/`
+- Phòng khách: `https://phiyenvu.com/phong-khach/`
+- Phòng Tương lai: `https://phiyenvu.com/phong-tuong-lai/`
+- My Treasure Map: `https://phiyenvu.com/my-treasure-map/`
 - Dấu chấm đầu tiên: `https://phiyenvu.com/my-treasure-map/dau-cham-dau-tien/`
-- Viết cho Yên (hộp thư hành trình): `https://phiyenvu.com/my-treasure-map/viet-cho-yen/`
-- Soul of Life: `https://vpy-creator.github.io/soul-of-life/`
+- Viết cho Yên (hộp thư hành trình): `https://phiyenvu.com/my-treasure-map/viet-cho-yen/` (tham số `?tu=dau-cham` hoặc `?tu=hanh-trinh` chọn sẵn lối vào)
+- Soul of Life: `https://phiyenvu.com/soul-of-life/`
+
+## Hậu trường: form nào đi về đâu
+
+Website không có máy chủ riêng. Mọi form gửi JSON tới một Web App Apps Script, Apps Script ghi vào Google Sheet và gửi email. Có hai Apps Script:
+
+| Form trên trang | Apps Script (script.google.com) | Google Sheet | Email |
+|---|---|---|---|
+| Thư ở Hiên nhà, Phòng khách, Phòng Tương lai, Soul of Life; form Đăng ký giữ chỗ Soul of Life | **Website Vũ Phi Yên - Hộp thư các phòng**, endpoint `.../AKfycbwmw1mWdW33.../exec` | **Website Vũ Phi Yên - Thư từ các phòng** (ID `1Qp3aThlNAn6xjb66ly8iCsHovT2q_GWdXVDJ1ULevuI`): tab "Tất cả" và một tab cho mỗi mã `phong` (`hien-nha`, `phong-khach`, `phong-tuong-lai`, `soul-of-life`, `soul-of-life-dang-ky`) | Báo về email của Yên, reply-to là người viết |
+| Món quà Dấu chấm đầu tiên; hộp thư Viết cho Yên của My Treasure Map | **MTM Dau cham dau tien - nhan thiep**, endpoint `.../AKfycbyxJ0UFruthjMgBRSfPk.../exec` | **My Treasure Map · Dấu chấm đầu tiên (món quà)** (ID `1JwZ3W7WiFoBacseQhF9Lc2p5t1rjRG2S1jlARZwDBME`): tab "Thiếp nhận được", tab "Thông điệp", tab "Theo dõi đăng ký" | Thiếp: gửi thư đúc kết cho người làm. Thông điệp: báo về email của Yên, reply-to là người viết |
+
+Bản lưu mã của hai Apps Script nằm trong Dropbox:
+
+- Hộp thư các phòng: `[PROJECT 67] Single page website/I am a futurist/hop-thu-Code.gs`
+- Món quà và Viết cho Yên: `[PROJECT 37] Product sprint Flowcation/OUTPUT/MTM_22-11-2026/backend-apps-script/dau-cham-dau-tien.gs`
+
+Sửa mã Apps Script: mở dự án trên script.google.com, dán mã mới, Lưu, rồi Deploy → Manage deployments → bút chì → Version: New version → Deploy. Làm vậy thì địa chỉ `/exec` giữ nguyên, các trang không phải sửa. Tạo "New deployment" sẽ sinh địa chỉ mới và phải thay vào các trang. Kiểm nhanh bản đang chạy: mở địa chỉ `/exec` trên trình duyệt, nó trả về `{"status":"ready","v":N}`; `v` tăng mỗi lần mã được sửa.
+
+Đăng ký và thanh toán My Treasure Map đi qua trang Solo2OS (`gateway.solo2os.com/pay/...`), không qua Apps Script. Người đã đăng ký được theo dõi bằng tay trong tab "Theo dõi đăng ký" của Sheet món quà (cột trạng thái có danh sách chọn, khối Tổng quan tự đếm).
 
 ## Thêm một căn phòng mới
 
-1. Tạo thư mục mới ở gốc, tên viết thường, gạch nối, không dấu: `hoc-cung-yen/`, `phong-khach/`, `xem-phim/`.
+1. Tạo thư mục mới ở gốc, tên viết thường, gạch nối, không dấu: `hoc-cung-yen/`, `xem-phim/`.
 2. Đặt trang của phòng tên `index.html` trong thư mục ấy; ảnh và nhạc của riêng phòng để trong `assets/` của chính thư mục đó, gọi bằng đường dẫn tương đối `assets/...`.
 3. Nút về nhà trong phòng trỏ về `../`.
-4. Mở `index.html` ở gốc, tìm căn phòng ấy trong bản vẽ ngôi nhà và trong phần "Lối lên tầng cao", đổi đường dẫn thành tên thư mục mới (ví dụ `href="hoc-cung-yen/"`).
-
-## Hộp thư
-
-Mọi khung thư trên website gửi về cùng một Google Sheet qua Apps Script. Mỗi trang khai một mã `phong` riêng trong khối `HOP_THU` ở cuối file, để thư vào đúng tab.
+4. Mở `index.html` ở gốc, tìm căn phòng ấy trong bản vẽ ngôi nhà và trong phần "Lối lên tầng cao", đổi đường dẫn thành tên thư mục mới.
+5. Nếu phòng có khung thư, chép khối `HOP_THU` ở cuối một trang có sẵn và đặt mã `phong` mới; Apps Script tự mở tab cho mã ấy.
+6. Thẻ `og:image` và mọi đường dẫn tuyệt đối dùng `https://phiyenvu.com/...`.
 
 ## Cách đưa lên mạng
 
@@ -59,12 +66,16 @@ git commit -m "Mô tả thay đổi"
 git push
 ```
 
-GitHub Pages tự dựng lại trong khoảng một phút.
+GitHub Pages tự dựng lại trong khoảng một phút. Bản làm việc trên máy của Yên là thư mục Dropbox `[PROJECT 67] Single page website/vpy-creator.github.io`.
 
 ## Google Analytics
 
-Mọi trang trên website đều gắn cùng một thẻ Google Analytics `G-NNE6620MNK`, đặt ngay sau dòng `<meta charset="utf-8">`. Khi mở phòng mới, có thể chép thẻ từ `index.html` của Hiên nhà; nếu quên, GitHub tự gắn hộ: mỗi lần đẩy lên `main`, workflow `.github/workflows/google-analytics.yml` chạy `tools/kiem-ga.sh --gan`, gắn thẻ vào trang nào còn thiếu rồi tự commit. Muốn tự kiểm trên máy, chạy `bash tools/kiem-ga.sh`.
+Mọi trang gắn cùng thẻ `G-NNE6620MNK`, đặt ngay sau `<meta charset="utf-8">`. Khi mở phòng mới, chép thẻ từ `index.html` của Hiên nhà; nếu quên, workflow `.github/workflows/google-analytics.yml` chạy `tools/kiem-ga.sh --gan` sau mỗi lần đẩy lên `main` và tự gắn. Kiểm trên máy: `bash tools/kiem-ga.sh`.
 
 ## Quà dưới gốc mộc lan
 
 Trong `phong-khach/index.html`, mảng `QUA` giữ các gói quà, mảng `SACH` giữ những cuốn sách thắt nơ. Thêm một cuốn: đặt bìa 360 x 480 vào `phong-khach/assets/sach-qua/`, rồi thêm một dòng vào `SACH` (tên, tác giả, một câu giới thiệu, bìa, đường dẫn, độ nghiêng; bìa sáng màu thì thêm `chu` là màu chữ dát). Tuyệt đối không đặt link Phòng sách quý lên website, chỉ đặt link riêng của từng cuốn.
+
+## Giọng văn
+
+Mọi chữ tiếng Việt trên website viết theo giọng của Yên (skill `giong-yen`). Trước khi đẩy một trang có chữ mới, quét bằng `quet_giong.py` của skill ấy; lời brochure gốc, lịch học và danh mục sách được giữ nguyên.

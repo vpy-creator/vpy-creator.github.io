@@ -223,6 +223,11 @@ input:focus,textarea:focus{outline:none;border-bottom-color:var(--jade);border-b
 .send{justify-self:start;min-height:54px;padding:14px 32px;border:0;background:var(--jade);color:#11112C;font:600 16px/1.5 'Be Vietnam Pro',sans-serif;cursor:pointer}
 .send:disabled{opacity:.6;cursor:default}
 .msg{min-height:1.8em;font:italic 400 16.5px/1.7 'Lora',Georgia,serif}
+.letter.ghi{margin-top:0;padding:88px 0 96px;background:var(--paper);color:var(--ink)}
+.letter.ghi .eyebrow{color:var(--soft);opacity:1}
+.letter.ghi input,.letter.ghi textarea{border-bottom-color:var(--ink)}
+.letter.ghi .send{background:var(--ink);color:var(--paper)}
+.letter.ghi .note{font-size:14.5px;color:var(--soft);max-width:36em}
 
 /* Chân trang */
 .else{padding:40px 0 22px}
@@ -289,6 +294,7 @@ input:focus,textarea:focus{outline:none;border-bottom-color:var(--jade);border-b
       <a href="#vi-sao">Vì sao</a>
       <a href="#chuong-trinh">Chương trình</a>
       <a href="#thuc-hanh">Thực hành</a>
+      <a href="#ghi-ten">Đăng ký</a>
       <a href="#thu">Viết cho Yên</a>
       <button class="pill" id="mode" type="button" aria-label="Đổi nền sáng và nền tối">Nền tối</button>
     </nav>
@@ -308,7 +314,7 @@ input:focus,textarea:focus{outline:none;border-bottom-color:var(--jade);border-b
       </blockquote>
       <div class="acts">
         <a class="cta jade" href="#chuong-trinh">Chi tiết chương trình <span aria-hidden="true">↓</span></a>
-        <a class="textlink" href="#thu">Viết cho Yên ↓</a>
+        <a class="textlink" href="#ghi-ten">Đăng ký giữ chỗ ↓</a>
       </div>
     </div>
   </div>
@@ -568,11 +574,33 @@ input:focus,textarea:focus{outline:none;border-bottom-color:var(--jade);border-b
   <div class="wrap">
     <div class="head rv"><h2>Mời bạn đến với Soul of Life mùa thu 2027</h2><p class="eyebrow">Đăng ký tham dự</p></div>
     <dl class="spec rv">
-      <div><dt>Lần mở tới</dt><dd><b>Tháng 11/2027</b><a class="textlink" href="#thu">Viết cho Yên ↓</a></dd></div>
+      <div><dt>Lần mở tới</dt><dd><b>Tháng 11/2027</b><a class="textlink" href="#ghi-ten">Đăng ký giữ chỗ ↓</a></dd></div>
       <div><dt>Ngày học mùa 2026</dt><dd><b>12 đến 15/11 &nbsp;và&nbsp; 26 đến 29/11/2026</b><small>ba ngày cho Quá khứ, ba ngày cho Hiện tại, và hai ngày cho Tương lai</small></dd></div>
       <div><dt>Mùa thí nghiệm</dt><dd><b>2/12/2026 đến đêm Giao thừa 5/2/2027</b><small>những ngày thiết kế ngay sau khoá, rồi cả lớp cùng đi, mỗi người một thí nghiệm của riêng mình</small></dd></div>
       <div><dt>Tổ chức</dt><dd>Soul of Life 2026 được tổ chức bởi <a href="https://www.facebook.com/LotusHouseTraining" target="_blank" rel="noopener">Lotus House Training</a>, dành cho một vòng tròn nhỏ, trên dưới mười người.</dd></div>
     </dl>
+  </div>
+</section>
+
+<section class="letter ghi" id="ghi-ten">
+  <div class="wrap">
+    <div class="rv">
+      <p class="eyebrow">Đăng ký giữ chỗ</p>
+      <h2>Bạn muốn có mặt trong vòng tròn mùa thu 2027?</h2>
+      <p>Bạn để lại vài dòng ở đây. Tôi đọc từng lá, rồi viết thư cho bạn để hẹn chuyện: khoá học này hợp với bạn lúc này tới đâu, và từ nay tới ngày gặp nhau bạn có thể chuẩn bị những gì.</p>
+      <p>Đây mới là bước làm quen, nên bạn cứ nhẹ lòng mà viết.</p>
+    </div>
+    <form id="form-dk" class="rv" novalidate>
+      <label>Tên của bạn<input type="text" name="ten" autocomplete="name" maxlength="120"></label>
+      <label>Email để Yên hồi âm<input type="email" name="email" autocomplete="email" maxlength="160"></label>
+      <label>Điện thoại, nếu bạn tiện<input type="tel" name="dienthoai" autocomplete="tel" maxlength="40"></label>
+      <label>Bạn biết tới Soul of Life từ đâu?<input type="text" name="tudau" maxlength="200"></label>
+      <label>Vài dòng về bạn, và điều bạn mong tìm thấy ở Soul of Life<textarea name="loi" maxlength="4000"></textarea></label>
+      <input class="bay" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="note">Những điều bạn viết chỉ mình tôi đọc, và tôi dùng chúng để hồi âm cho bạn về Soul of Life.</p>
+      <button class="send" id="gui-dk" type="submit">Gửi đăng ký ↗</button>
+      <p class="msg" id="msg-dk" aria-live="polite"></p>
+    </form>
   </div>
 </section>
 
@@ -688,7 +716,8 @@ const HOP_THU = {
   phong: "soul-of-life",
   tenPhong: "Soul of Life"
 };
-const LOI = { thieu: "Bạn viết vài dòng rồi hãy gửi nhé.", dangGui: "Lá thư đang lên đường...", xong: "Thư của bạn đã tới nơi. Cảm ơn bạn thật nhiều.", loi: "Thư chưa gửi đi được. Bạn thử lại sau ít phút nhé." };
+const LOI = { thieu: "Bạn viết vài dòng rồi hãy gửi nhé.", dangGui: "Lá thư đang lên đường...", xong: "Thư của bạn tới nơi rồi. Cảm ơn bạn nhiều lắm nhé.", loi: "Thư chưa gửi đi được. Bạn thử lại sau ít phút nhé." };
+const LOI_DK = { thieu: "Bạn cho tôi xin tên và email, để tôi còn viết lại cho bạn nhé.", email: "Bạn xem lại giúp địa chỉ email nhé.", dangGui: "Đăng ký của bạn đang lên đường...", xong: "Đăng ký của bạn tới nơi rồi. Tôi sẽ viết thư cho bạn sớm.", loi: "Chưa gửi đi được. Bạn thử lại sau ít phút nhé." };
 
 (function(){
   const root = document.documentElement;
@@ -710,7 +739,15 @@ const LOI = { thieu: "Bạn viết vài dòng rồi hãy gửi nhé.", dangGui: 
     rv.forEach(function(el){ io.observe(el); });
   } else { rv.forEach(function(el){ el.classList.add("in"); }); }
 
-  /* Gửi thư về sổ thư */
+  /* Gửi về sổ thư chung: mỗi form một phòng, mỗi phòng một tab trong Sheet */
+  async function guiVeSoThu(goi){
+    const r = await fetch(HOP_THU.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(goi) });
+    const k = await r.json();
+    if (!k.ok) throw new Error(k.loi || "loi");
+  }
+  const emailOk = function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); };
+
+  /* Thư cho Yên */
   const f = document.getElementById("form"), bao = document.getElementById("msg"), gui = document.getElementById("gui");
   f.addEventListener("submit", async function(e){
     e.preventDefault();
@@ -720,13 +757,31 @@ const LOI = { thieu: "Bạn viết vài dòng rồi hãy gửi nhé.", dangGui: 
     if (!loi){ bao.textContent = LOI.thieu; return; }
     gui.disabled = true; bao.textContent = LOI.dangGui;
     try {
-      const r = await fetch(HOP_THU.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ phong: HOP_THU.phong, tenPhong: HOP_THU.tenPhong, ten: (d.get("ten")||"").trim(), email: (d.get("email")||"").trim(), loi: loi, ngu: "vi", trang: location.href }) });
-      const k = await r.json();
-      if (!k.ok) throw new Error(k.loi || "loi");
+      await guiVeSoThu({ phong: HOP_THU.phong, tenPhong: HOP_THU.tenPhong, ten: (d.get("ten")||"").trim(), email: (d.get("email")||"").trim(), loi: loi, ngu: "vi", trang: location.href });
       bao.textContent = LOI.xong; f.reset();
     } catch(err){ bao.textContent = LOI.loi; }
     gui.disabled = false;
+  });
+
+  /* Đăng ký giữ chỗ: vào tab riêng "soul-of-life-dang-ky", báo email cho Yên với reply-to là người đăng ký */
+  const fd = document.getElementById("form-dk"), baoDk = document.getElementById("msg-dk"), guiDk = document.getElementById("gui-dk");
+  fd.addEventListener("submit", async function(e){
+    e.preventDefault();
+    const d = new FormData(fd);
+    if (d.get("website")) return;
+    const ten = (d.get("ten")||"").trim(), email = (d.get("email")||"").trim();
+    if (!ten || !email){ baoDk.textContent = LOI_DK.thieu; return; }
+    if (!emailOk(email)){ baoDk.textContent = LOI_DK.email; return; }
+    const loi = "ĐĂNG KÝ GIỮ CHỖ · Soul of Life mùa thu 2027\n"
+      + "Điện thoại: " + ((d.get("dienthoai")||"").trim() || "(không ghi)") + "\n"
+      + "Biết tới từ: " + ((d.get("tudau")||"").trim() || "(không ghi)") + "\n\n"
+      + ((d.get("loi")||"").trim() || "(chưa viết thêm)");
+    guiDk.disabled = true; baoDk.textContent = LOI_DK.dangGui;
+    try {
+      await guiVeSoThu({ phong: "soul-of-life-dang-ky", tenPhong: "Soul of Life · Đăng ký", ten: ten, email: email, loi: loi, ngu: "vi", trang: location.href });
+      baoDk.textContent = LOI_DK.xong; fd.reset();
+    } catch(err){ baoDk.textContent = LOI_DK.loi; }
+    guiDk.disabled = false;
   });
 })();
 </script>
