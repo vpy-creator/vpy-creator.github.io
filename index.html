@@ -185,6 +185,15 @@ input:focus,textarea:focus{outline:none;border-bottom-color:var(--accent);border
 .else .links{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:14px;font-weight:500}
 .else .links a{padding:10px 0;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:6px}
 .else .links span{padding:10px 0;color:var(--soft)}
+.theo{padding:30px 0 44px;border-top:1px solid var(--hair)}
+.theo p.loi{margin:0 0 6px;max-width:38em;font:italic 400 16.5px/1.75 'Lora',Georgia,serif;color:var(--soft)}
+.theo form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 30px;position:relative}
+.theo input[type=email]{width:min(320px,100%);margin:0;padding:10px 0;border-bottom:1.5px solid var(--ink);color:var(--ink);font-size:16px}
+.theo input[type=email]::placeholder{color:var(--soft);opacity:.75}
+.theo button{padding:10px 0;border:0;background:none;color:var(--ink);font:500 15px/1.5 'Be Vietnam Pro',sans-serif;cursor:pointer;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:6px}
+.theo button:hover{text-decoration-thickness:3px}
+.theo button:disabled{opacity:.6;cursor:default}
+.theo .msg{flex-basis:100%;margin:4px 0 0;min-height:1.6em;font-size:15.5px;color:var(--soft)}
 .foot{padding:22px 0 40px;border-top:1px solid var(--hair);color:var(--soft);font-size:13.5px}
 
 @media(max-width:900px){
@@ -379,6 +388,15 @@ input:focus,textarea:focus{outline:none;border-bottom-color:var(--accent);border
       <span>EarthWise VN (trang đang được cập nhật)</span>
     </div>
   </section>
+  <section class="theo rv" id="theo-doi">
+    <p class="loi">Khi nào có một món quà mới, một khóa học mới, hay một cuốn sách vừa ra, tôi viết một lá thư ngắn báo tin. Bạn muốn nhận thì để email lại đây nhé. Thư thưa thôi, và cuối mỗi thư đều có một dòng để bạn thôi nhận bất cứ lúc nào.</p>
+    <form id="form-theo" novalidate>
+      <input type="email" name="email" placeholder="email của bạn" autocomplete="email" maxlength="160" aria-label="Email để nhận thư báo tin">
+      <input class="bay" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" id="gui-theo">Báo cho tôi khi có gì mới</button>
+      <p class="msg" id="msg-theo" aria-live="polite"></p>
+    </form>
+  </section>
   <footer class="foot">Vũ Phi Yên &amp; Claude AI</footer>
 </div>
 
@@ -440,6 +458,27 @@ const LOI = { thieu: "Bạn viết vài dòng rồi hãy gửi nhé.", dangGui: 
       bao.textContent = LOI.xong; f.reset();
     } catch(err){ bao.textContent = LOI.loi; }
     gui.disabled = false;
+  });
+
+  /* Ghi tên vào sổ theo dõi: cùng endpoint, loai = "theo-doi" */
+  const ft = document.getElementById("form-theo"), baoT = document.getElementById("msg-theo"), guiT = document.getElementById("gui-theo");
+  const LOI_T = { thieu: "Bạn để lại email rồi hãy gửi nhé.", sai: "Email này hình như chưa đúng, bạn xem lại giúp tôi nhé.", dangGui: "Đang ghi tên bạn vào sổ...", xong: "Xong rồi. Có gì mới, tôi sẽ viết cho bạn. Bạn xem thử hộp thư, có một lá thư nhỏ vừa tới.", daCo: "Email này đã có trong sổ từ trước rồi, bạn yên tâm nhé.", loi: "Chưa ghi được. Bạn thử lại sau ít phút nhé." };
+  ft.addEventListener("submit", async function(e){
+    e.preventDefault();
+    const d = new FormData(ft);
+    if (d.get("website")) return;
+    const email = (d.get("email") || "").trim();
+    if (!email){ baoT.textContent = LOI_T.thieu; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ baoT.textContent = LOI_T.sai; return; }
+    guiT.disabled = true; baoT.textContent = LOI_T.dangGui;
+    try {
+      const r = await fetch(HOP_THU.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ loai: "theo-doi", email: email, trang: location.href }) });
+      const k = await r.json();
+      if (!k.ok) throw new Error(k.loi || "loi");
+      baoT.textContent = k.loi === "da-co" ? LOI_T.daCo : LOI_T.xong; ft.reset();
+    } catch(err){ baoT.textContent = LOI_T.loi; }
+    guiT.disabled = false;
   });
 })();
 </script>

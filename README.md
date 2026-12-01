@@ -40,6 +40,17 @@ Website không có máy chủ riêng. Mọi form gửi JSON tới một Web App 
 | Thư ở Hiên nhà, Phòng khách, Phòng Tương lai, Soul of Life; form Đăng ký giữ chỗ Soul of Life | **Website Vũ Phi Yên - Hộp thư các phòng**, endpoint `.../AKfycbwmw1mWdW33.../exec` | **Website Vũ Phi Yên - Thư từ các phòng** (ID `1Qp3aThlNAn6xjb66ly8iCsHovT2q_GWdXVDJ1ULevuI`): tab "Tất cả" và một tab cho mỗi mã `phong` (`hien-nha`, `phong-khach`, `phong-tuong-lai`, `soul-of-life`, `soul-of-life-dang-ky`) | Báo về email của Yên, reply-to là người viết |
 | Món quà Dấu chấm đầu tiên; hộp thư Viết cho Yên của My Treasure Map | **MTM Dau cham dau tien - nhan thiep**, endpoint `.../AKfycbyxJ0UFruthjMgBRSfPk.../exec` | **My Treasure Map · Dấu chấm đầu tiên (món quà)** (ID `1JwZ3W7WiFoBacseQhF9Lc2p5t1rjRG2S1jlARZwDBME`): tab "Thiếp nhận được", tab "Thông điệp", tab "Theo dõi đăng ký" | Thiếp: gửi thư đúc kết cho người làm. Thông điệp: báo về email của Yên, reply-to là người viết |
 
+### Sổ theo dõi (nút "Báo cho tôi khi có gì mới" ở cuối Hiên nhà)
+
+Cùng Apps Script **Hộp thư các phòng**, cùng Sheet **Thư từ các phòng**, nhưng gửi với `loai: "theo-doi"` nên đi vào tab **"Theo dõi"** (Thời gian, Email, Trang, Trạng thái, Mã hủy, Thư báo cuối). Người để lại email nhận ngay một lá thư xác nhận có đường dẫn hủy theo dõi (`.../exec?huy=<mã>`); nhấn vào là trạng thái đổi thành "Đã hủy". Email đã có trong sổ thì không ghi trùng. Yên không nhận email báo cho mỗi lần đăng ký; mở tab "Theo dõi" là thấy.
+
+Gửi thư báo khi có quà mới, khóa học mới, sách mới:
+
+1. Mở tab **"Thư báo"** của Sheet, thêm một dòng mới: *Mã đợt* (ví dụ `2026-12-sach-moi`), *Tiêu đề*, *Nội dung* (văn bản thường hoặc HTML). Hàm luôn lấy dòng cuối cùng.
+2. Trong trình soạn Apps Script, chạy `guiThuBaoThu()` để nhận bản xem trước về email của mình.
+3. Ưng rồi thì chạy `guiThuBao()`. Hàm gửi cho mọi người "Đang theo dõi" chưa nhận đợt này, tự thêm chân thư có dòng thôi nhận, và ghi mã đợt vào cột "Thư báo cuối" của từng người nên không ai nhận hai lần.
+4. Tài khoản Gmail thường gửi được khoảng một trăm thư mỗi ngày qua Apps Script. Khi sổ đông hơn thế, hàm tự dừng lúc gần hết hạn mức và ghi vào Logger số người còn chờ; hôm sau chạy lại `guiThuBao()` là gửi tiếp cho đúng những người ấy.
+
 Bản lưu mã của hai Apps Script nằm trong Dropbox:
 
 - Hộp thư các phòng: `[PROJECT 67] Single page website/I am a futurist/hop-thu-Code.gs`
