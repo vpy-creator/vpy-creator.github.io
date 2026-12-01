@@ -1,6 +1,9 @@
 /**
  * My Treasure Map · Dấu chấm đầu tiên (món quà)
  * Nhận tấm thiếp từ trang web, ghi vào Google Sheet, và gửi bản đúc kết tới người viết.
+ * Cũng nhận thông điệp từ trang "Viết cho Yên" của My Treasure Map (kind: 'thong-diep'):
+ * ghi vào tab "Thông điệp" và báo email cho Yên, với reply-to là người viết.
+ * Bản lưu của mã này: Dropbox [PROJECT 37] Product sprint Flowcation/OUTPUT/MTM_22-11-2026/backend-apps-script/
  *
  * CÁCH NỐI (làm một lần, chừng năm phút, trên máy tính):
  * 1. Mở Sheet "My Treasure Map · Dấu chấm đầu tiên (món quà)".
@@ -17,6 +20,7 @@ var CONFIG = {
   DAILY_CAP: 60,              // quá số thư này trong một ngày thì chỉ ghi Sheet, chờ Yên gửi tay
   SENDER_NAME: 'Vũ Phi Yên',
   SUBJECT: 'Dấu chấm đầu tiên trên tấm bản đồ của bạn',
+  NOTIFY_TO: 'vuphiyen2013@gmail.com',   // thông điệp từ Viết cho Yên báo về đây
   COURSE_URL: 'https://phiyenvu.com/my-treasure-map/',
   GIFT_URL: 'https://phiyenvu.com/my-treasure-map/dau-cham-dau-tien/',
   MESSAGE_URL: 'https://phiyenvu.com/my-treasure-map/viet-cho-yen/?tu=thu-duc-ket'
@@ -29,13 +33,16 @@ function doPost(e) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || d.consent !== true) {
       return json({ status: 'error', message: 'missing email or consent' });
     }
+    var ss = SpreadsheetApp.openById(CONFIG.SHEET_ID);
+    if (d.kind === 'thong-diep') return thongDiep(ss, d, email);
     var row = {
       name: clean(d.name, 80), email: email, loop: clean(d.loop, 300), peak: clean(d.peak, 1500),
       a1: clean(d.a1, 1500), a2: clean(d.a2, 1500), a3: clean(d.a3, 1500),
       deed: clean(d.deed, 1500), day: clean(d.day, 40), note: clean(d.note, 3000)
     };
-    var sheet = SpreadsheetApp.openById(CONFIG.SHEET_ID).getSheets()[0];
-    var mail = deliver(row);
+    var sheet = ss.getSheets()[0];
+    var trong = !row.peak && !row.a1 && !row.a2 && !row.a3 && !row.deed;
+    var mail = trong ? 'Thiếp trống, không gửi thư' : deliver(row);
     sheet.appendRow([
       new Date(), safe(row.name), safe(row.email), safe(row.loop), safe(row.peak),
       safe(row.a1), safe(row.a2), safe(row.a3), safe(row.deed), safe(row.day), safe(row.note),
@@ -48,7 +55,35 @@ function doPost(e) {
 }
 
 function doGet() {
-  return json({ status: 'ready', v: 2 });
+  return json({ status: 'ready', v: 3 });
+}
+
+/* Thông điệp từ trang Viết cho Yên: ghi tab "Thông điệp", báo email cho Yên. Người viết không nhận thư tự động. */
+function thongDiep(ss, d, email) {
+  var row = { name: clean(d.name, 80), email: email, from: clean(d.from, 120), message: clean(d.message, 4000), page: clean(d.page, 300) };
+  if (!row.message) return json({ status: 'error', message: 'empty message' });
+  var sh = tab(ss, 'Thông điệp', ['Thời điểm gửi', 'Tên', 'Email', 'Đến từ lối', 'Thông điệp', 'Trang', 'Đã hồi âm', 'Ghi chú của Yên']);
+  var bao;
+  try {
+    GmailApp.sendEmail(CONFIG.NOTIFY_TO, '[My Treasure Map · Viết cho Yên] ' + (row.name || email),
+      'Từ: ' + (row.name || '(không ghi tên)') + ' <' + email + '>\nLối vào: ' + (row.from || '(không ghi)') + '\n\n' + row.message +
+      '\n\nMở sổ: ' + ss.getUrl() + '\nTrang: ' + row.page,
+      { replyTo: email, name: 'Website Vũ Phi Yên' });
+    bao = 'Đã báo Yên';
+  } catch (err) { bao = 'Chưa báo được: ' + String(err).slice(0, 120); }
+  sh.appendRow([new Date(), safe(row.name), safe(row.email), safe(row.from), safe(row.message), safe(row.page), '', bao]);
+  return json({ status: 'ok' });
+}
+
+function tab(ss, name, headers) {
+  var s = ss.getSheetByName(name);
+  if (!s) {
+    s = ss.insertSheet(name);
+    s.appendRow(headers); s.setFrozenRows(1);
+    s.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+    s.setColumnWidth(1, 150); s.setColumnWidth(5, 520); s.getRange('E:E').setWrap(true);
+  }
+  return s;
 }
 
 /* Gửi thư đúc kết, hoặc tạo nháp, và trả về trạng thái để ghi vào Sheet. */
