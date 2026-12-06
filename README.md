@@ -15,6 +15,9 @@ vpy-creator.github.io/
 │   ├── viet-cho-yen/       hộp thư của hành trình (vào tab "Thông điệp" cùng Sheet với món quà)
 │   └── assets/
 ├── soul-of-life/           Soul of Life (trang khóa học, có form Đăng ký giữ chỗ và form Viết cho Yên)
+├── hen/                    trang đặt lịch hẹn theo chủ đề (link riêng, không gắn vào trang nào)
+│   ├── khung/              khung chung: dat-lich.css, dat-lich.js, cau-hinh.js (địa chỉ Apps Script)
+│   └── <chủ-đề>-<mã>/      mỗi chủ đề một thư mục, tên có đuôi ngẫu nhiên cho khó đoán
 ├── tools/kiem-ga.sh        kiểm và gắn thẻ Google Analytics
 ├── .github/workflows/      workflow tự gắn thẻ Analytics cho trang mới
 ├── .nojekyll               GitHub Pages phục vụ file y nguyên, bỏ qua Jekyll
@@ -78,6 +81,12 @@ git push
 ```
 
 GitHub Pages tự dựng lại trong khoảng một phút. Bản làm việc trên máy của Yên là thư mục Dropbox `[PROJECT 67] Single page website/vpy-creator.github.io`.
+
+## Trang đặt lịch hẹn (hen/)
+
+Mỗi chủ đề hẹn (ví dụ các bạn Spiral-Up hỏi về hành trình, khách đặt buổi thôi miên) có một trang riêng trong `hen/`, đuôi thư mục ngẫu nhiên, gắn `noindex`, và không có lối vào từ trang nào khác của website. Danh sách đường dẫn đầy đủ nằm ở cột "Trang đặt lịch" trong Google Sheet **Sổ đặt lịch · Phi Yên** (tab "Chủ đề"), không ghi ở đây.
+
+Hậu trường: Apps Script **Sổ đặt lịch · Phi Yên** gắn với chính Sheet ấy. Trang hỏi `?action=slots&topic=<mã>` để lấy giờ trống và gửi `action: "book"` để giữ chỗ. Yên mở giờ bằng cách tạo trong Google Calendar (tài khoản vuphiyen2013@gmail.com) một sự kiện tên `Mở · <mã chủ đề>`; script cắt khoảng ấy thành các buổi theo độ dài trong Sheet, bỏ giờ đã bận (kể cả lịch yen.vu@betterliving.edu.vn), tạo sự kiện có Google Meet hoặc địa điểm, gửi thư mời và một lá thư xác nhận tiếng Việt. Địa chỉ `/exec` của script nằm trong `hen/khung/cau-hinh.js`. Thêm `?thu=1` vào đường dẫn một trang hẹn để xem thử với giờ mẫu.
 
 ## Google Analytics
 
