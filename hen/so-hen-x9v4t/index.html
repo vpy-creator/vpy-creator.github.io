@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="vi" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Sổ hẹn của Yên</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231E3A34'/%3E%3Crect x='9' y='9' width='14' height='14' fill='%23C66B35'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:ital,wght@0,400;1,400;1,500&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../khung/dat-lich.css">
+<style>
+:root{--paper:#F6F3EC;--paper2:#E6E9E0;--wall2:#D3DACF;--ink:#1E3A34;--soft:#52665F;--hair:#D3D8CE;--grid:#EDEEE6;--accent:#C66B35;--on-accent:#1E3A34;--block:#1E3A34;--on-block:#F6F3EC;--slab:#1E3A34;--ok:#3F7D5C}
+html[data-mode="dark"]{--paper:#0F1D1A;--paper2:#182B27;--wall2:#213833;--ink:#EEF1EA;--soft:#A9BAB2;--hair:#2A423C;--grid:#13241F;--accent:#E08A50;--on-accent:#0F1D1A;--block:#1A302B;--on-block:#EEF1EA;--slab:#335A51;--ok:#7CC39B}
+.so{padding:40px 0 70px;border-top:3px solid var(--ink)}
+.so+.so{border-top:0;padding-top:0}
+.head{margin-bottom:10px}
+.tab{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 30px}
+.tab button{min-height:44px;padding:8px 18px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:500 14.5px/1.4 'Be Vietnam Pro',sans-serif;cursor:pointer}
+.tab button[aria-selected="true"]{background:var(--block);color:var(--on-block);box-shadow:4px 4px 0 var(--accent)}
+.pane[hidden]{display:none}
+.hang{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:end;margin-bottom:22px}
+.hang>div{flex:1 1 260px}
+.chk{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-weight:400;font-size:15.5px;color:var(--ink);cursor:pointer;flex:0 1 auto!important}
+.chk input{width:auto;margin:0;accent-color:var(--accent)}
+.lich{display:grid;gap:0;border-top:1px solid var(--hair)}
+.ng{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair)}
+.ng .nh b{display:block;font:700 20px/1.2 'Playfair Display',Georgia,serif}
+.ng .nh small{font-size:12.5px;font-weight:600;letter-spacing:1px;color:var(--soft)}
+.ng.thang{display:block;padding:26px 0 8px;border-bottom:0;font:600 12px/1.4 'Be Vietnam Pro',sans-serif;letter-spacing:2.2px;text-transform:uppercase;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;min-width:92px;padding:6px 12px;border:1px solid var(--hair);background:var(--paper);color:var(--ink);font:500 15px/1.3 'Be Vietnam Pro',sans-serif;cursor:pointer;text-align:left}
+.chip small{display:block;font-size:11.5px;color:var(--soft);font-weight:400}
+.chip[aria-pressed="true"]{background:var(--block);color:var(--on-block);border-color:var(--block);box-shadow:3px 3px 0 var(--accent)}
+.chip[aria-pressed="true"] small{color:var(--on-block);opacity:.8}
+.chip.md{border-color:var(--soft)}
+.chip:disabled{cursor:default;color:var(--soft);border-style:dashed;background:repeating-linear-gradient(135deg,transparent 0 7px,var(--grid) 7px 9px)}
+.day-thanh{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:24px;padding:14px 16px;background:var(--paper2);border:1.5px solid var(--ink)}
+.day-thanh .dem{font-size:15px}
+.nut{min-height:46px;padding:10px 18px;border:1.5px solid var(--ink);background:var(--block);color:var(--on-block);font:600 14.5px/1.3 'Be Vietnam Pro',sans-serif;cursor:pointer;box-shadow:4px 4px 0 var(--accent);text-decoration:none;display:inline-flex;align-items:center}
+.nut.phu{background:transparent;color:var(--ink);box-shadow:none}
+.nut:disabled{opacity:.55;cursor:default}
+.ket{margin-top:22px;padding:18px;border-left:4px solid var(--accent);background:var(--paper2)}
+.ket[hidden]{display:none}
+.ket input{font-size:14px;padding:8px 0}
+.ket .nuts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.goi-y{font-size:14.5px;color:var(--soft);margin-top:6px}
+.chung{margin-top:34px;padding-top:18px;border-top:1px solid var(--hair)}
+.chung code{font-size:14px;word-break:break-all}
+/* lời hẹn */
+.ds{display:grid;gap:16px}
+.lh{padding:20px;border:1px solid var(--hair);background:var(--paper)}
+.lh.qua{opacity:.6}
+.lh h3{font:700 21px/1.3 'Playfair Display',Georgia,serif}
+.lh .khi{font:italic 400 16.5px/1.6 'Lora',Georgia,serif;margin-top:2px}
+.nhan-the{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.nhan-the span{font-size:11.5px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;padding:4px 10px;border:1px solid var(--hair);color:var(--soft)}
+.nhan-the .moi{border-color:var(--accent);color:var(--accent)}
+.nhan-the .xong{border-color:var(--ok);color:var(--ok)}
+.lh .tt{font-size:15px;color:var(--soft)}
+.lh .tt a{color:var(--ink)}
+.lh .ln{margin-top:8px;font-size:15px;white-space:pre-wrap}
+.lh .tac{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.lh select{min-height:46px;padding:8px 10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:500 14.5px 'Be Vietnam Pro',sans-serif}
+.lh .lk{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14.5px}
+.lh .lk a{font-weight:600;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}
+.lh .bao{margin-top:8px;font:italic 400 15px/1.6 'Lora',Georgia,serif;color:var(--soft)}
+.khoa{max-width:460px;display:grid;gap:16px}
+@media(max-width:600px){.ng{grid-template-columns:1fr;gap:8px}.chip{min-width:0;flex:1 1 40%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../../"><small>Riêng của Yên</small>Sổ hẹn</a>
+    <button class="pill" id="mode" type="button">Nền tối</button>
+  </header>
+</div>
+
+<section class="so"><div class="wrap">
+  <div id="cua-khoa" class="khoa" hidden>
+    <p class="dan">Sổ này mở bằng mã sổ. Mở link Claude đã gửi một lần trên mỗi máy là đủ, hoặc dán mã vào đây.</p>
+    <div><label for="ma">Mã sổ</label><input id="ma" autocomplete="off"></div>
+    <div><button class="nut" id="mo-so" type="button">Mở sổ</button></div>
+  </div>
+
+  <div id="so" hidden>
+    <div class="tab" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-pane="p-mo">Mở giờ cho một người</button>
+      <button type="button" role="tab" aria-selected="false" data-pane="p-loi">Lời hẹn đã đến <span id="so-moi"></span></button>
+    </div>
+
+    <div class="pane" id="p-mo">
+      <div class="hang">
+        <div><label for="nguoi">Tên người nhận <span>(lời chào trên trang sẽ gọi tên này, có thể để trống)</span></label><input id="nguoi" autocomplete="off" placeholder="ví dụ: chị Lan"></div>
+        <label class="chk"><input type="checkbox" id="chi3" checked> Chỉ hiện thứ Ba, thứ Tư, thứ Bảy</label>
+      </div>
+      <p class="goi-y">Ô viền đậm là giờ thuộc lịch mặc định. Ô gạch chéo là lúc bạn đã có việc trên Google Calendar.</p>
+      <div class="lich" id="lich"></div>
+      <div class="day-thanh">
+        <span class="dem" id="dem">Chưa chọn giờ nào</span>
+        <span style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="nut phu" id="bo" type="button">Bỏ chọn hết</button>
+          <button class="nut" id="tao" type="button" disabled>Tạo link riêng</button>
+        </span>
+      </div>
+      <div class="ket" id="ket" hidden>
+        <label for="link">Link riêng</label>
+        <input id="link" readonly>
+        <div class="nuts">
+          <button class="nut" id="chep" type="button">Chép link</button>
+          <button class="nut phu" id="chia" type="button" hidden>Gửi đi</button>
+          <a class="nut phu" id="xem" target="_blank" rel="noopener">Xem trang</a>
+        </div>
+        <p class="goi-y" id="bao-chep" aria-live="polite"></p>
+      </div>
+      <div class="chung">
+        <p class="buoc">Link chung, lịch mặc định</p>
+        <code id="link-chung"></code>
+        <div class="nuts" style="display:flex;gap:10px;margin-top:10px"><button class="nut phu" id="chep-chung" type="button">Chép link chung</button></div>
+      </div>
+    </div>
+
+    <div class="pane" id="p-loi" hidden>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:18px"><button class="nut phu" id="tai-lai" type="button">Tải lại</button><span class="goi-y" id="trang-thai"></span></div>
+      <div class="ds" id="ds"></div>
+    </div>
+  </div>
+</div></section>
+
+<div class="wrap"><footer class="foot">Sổ hẹn riêng của Vũ Phi Yên</footer></div>
+
+<script src="../khung/cau-hinh.js"></script>
+<script src="../khung/tu-van-chung.js"></script>
+<script>
+(function () {
+  "use strict";
+  var TV = window.TV, esc = TV.esc, API = window.TV_API || "";
+  var TRANG = new URL("../tu-van-k7q2m/", location.href).href;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* nền sáng mặc định */
+  var root = document.documentElement, mode = $("mode");
+  function nen(toi) { root.setAttribute("data-mode", toi ? "dark" : "light"); mode.textContent = toi ? "Nền sáng" : "Nền tối"; }
+  try { nen(localStorage.getItem("nen") === "toi"); } catch (e) { nen(false); }
+  mode.onclick = function () { var t = root.getAttribute("data-mode") !== "dark"; nen(t); try { localStorage.setItem("nen", t ? "toi" : "sang"); } catch (e) {} };
+
+  /* mã sổ: từ #k=... (lưu lại rồi xoá khỏi thanh địa chỉ) hoặc từ máy */
+  var KEY = "";
+  var m = /[#&]k=([^&]+)/.exec(location.hash);
+  if (m) { KEY = decodeURIComponent(m[1]); try { localStorage.setItem("so-hen-khoa", KEY); } catch (e) {} history.replaceState(null, "", location.pathname); }
+  if (!KEY) { try { KEY = localStorage.getItem("so-hen-khoa") || ""; } catch (e) {} }
+  if (!KEY) {
+    $("cua-khoa").hidden = false;
+    $("mo-so").onclick = function () { var v = $("ma").value.trim(); if (!v) return; try { localStorage.setItem("so-hen-khoa", v); } catch (e) {} location.reload(); };
+    return;
+  }
+  $("so").hidden = false;
+
+  function post(o) {
+    o.key = KEY;
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(o) }).then(function (r) { return r.json(); });
+  }
+
+  /* thẻ */
+  document.querySelectorAll(".tab button").forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll(".tab button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); $(x.dataset.pane).hidden = x !== b; });
+      if (b.dataset.pane === "p-loi") taiLoiHen();
+    };
+  });
+
+  /* ===== mở giờ cho một người ===== */
+  var chon = {}, ban = [];
+  function ve() {
+    var chi3 = $("chi3").checked, lich = $("lich"), thangCu = "";
+    lich.innerHTML = "";
+    TV.cacNgay().forEach(function (n) {
+      if (chi3 && !TV.MAC_DINH[n.wd]) return;
+      var gio = TV.GIO.map(function (g, k) { return TV.slot(n.key + "-" + k); }).filter(function (s) { return !TV.quaSom(s); });
+      if (!gio.length) return;
+      var th = "Tháng " + (+n.key.slice(4, 6)) + ", " + n.nam;
+      if (th !== thangCu) { thangCu = th; lich.appendChild(Object.assign(document.createElement("div"), { className: "ng thang", textContent: th })); }
+      var row = document.createElement("div");
+      row.className = "ng";
+      row.innerHTML = '<div class="nh"><small>' + n.thu + "</small><b>" + n.ngay + '</b></div><div class="chips"></div>';
+      var chips = row.querySelector(".chips");
+      gio.forEach(function (s) {
+        var b = document.createElement("button");
+        var bn = TV.trung(s, ban);
+        var md = (TV.MAC_DINH[n.wd] || []).indexOf(s.k) >= 0;
+        b.type = "button";
+        b.className = "chip" + (md ? " md" : "");
+        b.innerHTML = s.gio.a + "<small>" + (bn ? "bận" : "đến " + s.gio.b) + "</small>";
+        if (bn) { b.disabled = true; delete chon[s.id]; }
+        b.setAttribute("aria-pressed", chon[s.id] ? "true" : "false");
+        b.onclick = function () {
+          if (chon[s.id]) delete chon[s.id]; else chon[s.id] = 1;
+          b.setAttribute("aria-pressed", chon[s.id] ? "true" : "false");
+          dem();
+        };
+        chips.appendChild(b);
+      });
+      lich.appendChild(row);
+    });
+    dem();
+  }
+  function dem() {
+    var n = Object.keys(chon).length;
+    $("dem").textContent = n ? "Đã chọn " + n + " giờ" : "Chưa chọn giờ nào";
+    $("tao").disabled = !n;
+    $("ket").hidden = true;
+  }
+  $("chi3").onchange = ve;
+  $("nguoi").oninput = function () { $("ket").hidden = true; };
+  $("bo").onclick = function () { chon = {}; ve(); };
+  $("tao").onclick = function () {
+    var link = TRANG + "?l=" + TV.goi({ n: $("nguoi").value.trim(), s: Object.keys(chon).sort() });
+    $("link").value = link; $("xem").href = link; $("ket").hidden = false; $("bao-chep").textContent = "";
+    $("ket").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  function chep(text, bao) {
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { bao("Đã chép link."); })
+      .catch(function () { $("link").select(); try { document.execCommand("copy"); bao("Đã chép link."); } catch (e) { bao("Bạn giữ ngón tay trên ô link để chép nhé."); } });
+  }
+  $("chep").onclick = function () { chep($("link").value, function (t) { $("bao-chep").textContent = t; }); };
+  if (navigator.share) {
+    $("chia").hidden = false;
+    $("chia").onclick = function () { navigator.share({ title: "Lịch hẹn với Phi Yên", url: $("link").value }).catch(function () {}); };
+  }
+  $("link-chung").textContent = TRANG;
+  $("chep-chung").onclick = function () { var b = this; chep(TRANG, function (t) { b.textContent = t; setTimeout(function () { b.textContent = "Chép link chung"; }, 1800); }); };
+
+  ve();
+  if (API) fetch(API + "?action=busy&_=" + Date.now()).then(function (r) { return r.json(); })
+    .then(function (r) { if (r && r.ok) { ban = r.busy; ve(); } }).catch(function () {});
+
+  /* ===== lời hẹn đã đến ===== */
+  var NHAN_TT = { "moi": ["Mới", "moi"], "da-duyet": ["Đã có thư nháp", "xong"], "co-lich": ["Đã có lịch", "xong"] };
+  function taiLoiHen() {
+    if (!API) { $("trang-thai").textContent = "Sổ chưa được nối với Apps Script."; return; }
+    $("trang-thai").textContent = "Đang mở sổ...";
+    post({ action: "list" }).then(function (r) {
+      if (!r.ok) { $("trang-thai").textContent = r.error === "key" ? "Mã sổ chưa đúng." : "Sổ chưa mở được: " + (r.detail || r.error); return; }
+      $("trang-thai").textContent = r.rows.length ? "" : "Chưa có lời hẹn nào.";
+      var moi = r.rows.filter(function (x) { return x.trangThai === "moi"; }).length;
+      $("so-moi").textContent = moi ? "(" + moi + ")" : "";
+      var ds = $("ds"); ds.innerHTML = "";
+      r.rows.forEach(function (row) { ds.appendChild(the(row)); });
+    }).catch(function () { $("trang-thai").textContent = "Đường truyền chập chờn, bạn bấm Tải lại nhé."; });
+  }
+  $("tai-lai").onclick = taiLoiHen;
+
+  function the(r) {
+    var box = document.createElement("div");
+    function veThe() {
+      var s = TV.slot(r.slot), tt = NHAN_TT[r.trangThai] || [r.trangThai, ""];
+      box.className = "lh" + (s && s.end < Date.now() ? " qua" : "");
+      box.innerHTML =
+        "<h3>" + esc(r.ten) + "</h3>" +
+        '<p class="khi">' + (s ? esc(s.ngay.thu + ", ngày " + s.ngay.ngay + "/" + s.ngay.nam + ", từ " + s.gio.a + " đến " + s.gio.b) : esc(r.slot)) + "</p>" +
+        '<div class="nhan-the"><span class="' + tt[1] + '">' + esc(tt[0]) + "</span><span>" + (r.loi === "ha" ? "Qua chị Hà" : "Viết cho Yên") + "</span><span>" + (r.hinhThuc === "offline" ? "Gặp trực tiếp" : "Online") + "</span><span>" + esc(r.nguon || "") + "</span></div>" +
+        '<p class="tt"><a href="mailto:' + esc(r.email) + '">' + esc(r.email) + "</a>" + (r.dienThoai ? ' &nbsp; <a href="tel:' + esc(r.dienThoai.replace(/\s/g, "")) + '">' + esc(r.dienThoai) + "</a>" : "") + "</p>" +
+        (r.nhan ? '<p class="ln">' + esc(r.nhan) + "</p>" : "") +
+        '<div class="tac"><select aria-label="Hình thức gặp"><option value="online">Online, Google Meet</option><option value="offline">Gặp trực tiếp</option></select>' +
+        (r.loi !== "ha" ? '<button class="nut" data-a="approve" type="button">' + (r.draftId ? "Tạo thêm thư nháp" : "Duyệt, tạo thư nháp") + "</button>" : "") +
+        (r.eventId ? "" : '<button class="nut' + (r.loi !== "ha" ? " phu" : "") + '" data-a="calendar" type="button">Tạo lịch và Google Meet</button>') +
+        '<button class="nut phu" data-a="an" type="button">Ẩn</button></div>' +
+        '<div class="lk">' +
+        (r.draftId ? '<a href="https://mail.google.com/mail/u/0/#drafts" target="_blank" rel="noopener">Mở thư nháp trong Gmail</a>' : "") +
+        (r.eventLink ? '<a href="' + esc(r.eventLink) + '" target="_blank" rel="noopener">Mở sự kiện trên Calendar</a>' : "") +
+        (r.meet ? '<a href="' + esc(r.meet) + '" target="_blank" rel="noopener">' + esc(r.meet.replace(/^https?:\/\//, "")) + "</a>" : "") +
+        "</div><p class=\"bao\" aria-live=\"polite\"></p>";
+      box.querySelector("select").value = r.hinhThuc === "offline" ? "offline" : "online";
+      box.querySelectorAll("button[data-a]").forEach(function (b) {
+        b.onclick = function () {
+          var a = b.dataset.a, bao = box.querySelector(".bao");
+          if (a === "an") {
+            post({ action: "status", id: r.id, status: "an" }).then(function () { box.remove(); });
+            return;
+          }
+          b.disabled = true;
+          bao.textContent = a === "approve" ? "Đang viết thư nháp..." : "Đang tạo lịch và phòng Meet...";
+          post({ action: a, id: r.id, mode: box.querySelector("select").value }).then(function (res) {
+            if (!res.ok) { b.disabled = false; bao.textContent = "Chưa làm được: " + (res.detail || res.error); return; }
+            r = res.row; veThe();
+            box.querySelector(".bao").textContent = a === "approve"
+              ? "Thư nháp đã nằm trong Gmail. Bạn mở ra, chỉnh nơi gặp, mã QR, rồi tự bấm gửi nhé."
+              : "Đã có sự kiện trên Google Calendar, kèm phòng Meet. Khách có tên trong sự kiện, chưa nhận thư mời nào.";
+          }).catch(function () { b.disabled = false; bao.textContent = "Đường truyền chập chờn, bạn bấm lại nhé."; });
+        };
+      });
+    }
+    veThe();
+    return box;
+  }
+})();
+</script>
+</body>
+</html>
