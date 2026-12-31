@@ -49,6 +49,7 @@ window.TV = (function () {
     return false;
   }
   function quaSom(s) { return s.start < Date.now() + SOM_NHAT; }
+  function quaGio(s) { return s.start < Date.now(); }   // link riêng: Yên mở giờ nào thì giờ ấy chọn được, miễn là chưa trôi qua
 
   /* Link riêng: tên người nhận, người chốt lịch (r: "yen" hoặc "ha"), giờ mở (s) và giờ hiện là đã bận (b),
      gói thành một chuỗi base64url. */
@@ -68,5 +69,5 @@ window.TV = (function () {
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
-  return { GIO: GIO, THU: THU, MAC_DINH: MAC_DINH, SO_NGAY: SO_NGAY, slot: slot, cacNgay: cacNgay, ngayCuaKey: ngayCuaKey, trung: trung, quaSom: quaSom, goi: goi, mo: mo, esc: esc };
+  return { GIO: GIO, THU: THU, MAC_DINH: MAC_DINH, SO_NGAY: SO_NGAY, slot: slot, cacNgay: cacNgay, ngayCuaKey: ngayCuaKey, trung: trung, quaSom: quaSom, quaGio: quaGio, goi: goi, mo: mo, esc: esc };
 })();

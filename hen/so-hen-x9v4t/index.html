@@ -112,7 +112,7 @@ fieldset.ai legend{font-size:12.5px;font-weight:600;letter-spacing:1.2px;text-tr
           <label class="chk"><input type="radio" name="loi" value="ha"> Chị Nguyễn Hà, The Gift</label>
         </fieldset>
       </div>
-      <p class="goi-y">Chạm một lần để <b>mở</b> giờ cho người này, chạm lần nữa để giờ ấy hiện là <b>đã bận</b>, chạm lần thứ ba để bỏ. Ngày nào có giờ mở thì các giờ còn lại của ngày ấy tự hiện là đã bận. Ô gạch chéo là lúc bạn đã có việc trên Google Calendar; ô ghi "có lời hẹn" là giờ đã có người gửi lời hẹn.</p>
+      <p class="goi-y">Chạm một lần để <b>mở</b> giờ cho người này, chạm lần nữa để giờ ấy hiện là <b>đã bận</b>, chạm lần thứ ba để bỏ. Ngày nào có giờ mở thì các giờ còn lại của ngày ấy tự hiện là đã bận. Giờ nào bạn cũng mở được: ghi chú "lịch có việc" hay "có lời hẹn" chỉ để bạn đối chiếu. Riêng buổi tư vấn đã chốt qua sổ này thì ô gạch chéo, để hai người khỏi trùng giờ.</p>
       <div class="lich" id="lich"></div>
       <div class="day-thanh">
         <span class="dem" id="dem">Chưa chọn giờ nào</span>
@@ -189,13 +189,13 @@ fieldset.ai legend{font-size:12.5px;font-weight:600;letter-spacing:1.2px;text-tr
   });
 
   /* ===== mở giờ cho một người ===== */
-  var trang = {}, ban = [], daHoi = {};
+  var trang = {}, ban = [], hen = [], daHoi = {};
   var CHU = { "": function (s) { return "đến " + s.gio.b; }, mo: function () { return "mở"; }, ban: function () { return "hiện đã bận"; } };
   function ve() {
     var lich = $("lich"), thangCu = "";
     lich.innerHTML = "";
     TV.cacNgay().forEach(function (n) {
-      var gio = TV.GIO.map(function (g, k) { return TV.slot(n.key + "-" + k); }).filter(function (s) { return !TV.quaSom(s); });
+      var gio = TV.GIO.map(function (g, k) { return TV.slot(n.key + "-" + k); }).filter(function (s) { return !TV.quaGio(s); });
       if (!gio.length) return;
       var th = "Tháng " + (+n.key.slice(4, 6)) + ", " + n.nam;
       if (th !== thangCu) { thangCu = th; lich.appendChild(Object.assign(document.createElement("div"), { className: "ng thang", textContent: th })); }
@@ -205,15 +205,15 @@ fieldset.ai legend{font-size:12.5px;font-weight:600;letter-spacing:1.2px;text-tr
       var chips = row.querySelector(".chips");
       gio.forEach(function (s) {
         var b = document.createElement("button");
-        var bn = TV.trung(s, ban);
+        var viec = TV.trung(s, ban), daChot = TV.trung(s, hen);
         b.type = "button";
         function nhan() {
           var st = trang[s.id] || "";
           b.dataset.st = st;
           b.className = "chip" + (daHoi[s.id] && !st ? " hoi" : "");
-          b.innerHTML = s.gio.a + "<small>" + (bn ? "lịch bận" : daHoi[s.id] && !st ? "có lời hẹn" : CHU[st](s)) + "</small>";
+          b.innerHTML = s.gio.a + "<small>" + (daChot ? "đã hẹn tư vấn" : daHoi[s.id] && !st ? "có lời hẹn" : viec && !st ? "lịch có việc" : CHU[st](s)) + "</small>";
         }
-        if (bn) { b.disabled = true; delete trang[s.id]; }
+        if (daChot) { b.disabled = true; delete trang[s.id]; }
         nhan();
         b.onclick = function () {
           var st = trang[s.id] || "";
@@ -262,7 +262,7 @@ fieldset.ai legend{font-size:12.5px;font-weight:600;letter-spacing:1.2px;text-tr
   ve();
   if (API) {
     fetch(API + "?action=busy&_=" + Date.now()).then(function (r) { return r.json(); })
-      .then(function (r) { if (r && r.ok) { ban = r.busy; ve(); } }).catch(function () {});
+      .then(function (r) { if (r && r.ok) { ban = r.busy; hen = r.hen || []; ve(); } }).catch(function () {});
     post({ action: "list" }).then(function (r) {
       if (!r || !r.ok) return;
       r.rows.forEach(function (x) { if (!x.eventId) daHoi[x.slot] = 1; });

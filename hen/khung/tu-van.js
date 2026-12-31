@@ -36,7 +36,7 @@
     if (!API || THU_XEM) return Promise.resolve([]);
     var hetGio = new Promise(function (ok) { setTimeout(function () { ok(null); }, 6000); });
     var goi = fetch(API + "?action=busy&_=" + Date.now()).then(function (r) { return r.json(); })
-      .then(function (r) { return r && r.ok ? r.busy : []; }).catch(function () { return []; });
+      .then(function (r) { return r && r.ok ? (RIENG ? r.hen : r.busy) : []; }).catch(function () { return []; });
     return Promise.race([goi, hetGio]).then(function (b) { return b || []; });
   }
 
@@ -52,9 +52,9 @@
         var n = TV.ngayCuaKey(k);
         var gio = TV.GIO.map(function (g, i) {
           var s = TV.slot(k + "-" + i);
-          return { s: s, mo: !!mo[s.id] && !TV.quaSom(s) && !TV.trung(s, ban) };
+          return { s: s, mo: !!mo[s.id] && !TV.quaGio(s) && !TV.trung(s, ban) };
         });
-        if (gio.every(function (x) { return TV.quaSom(x.s); })) return;
+        if (gio.every(function (x) { return TV.quaGio(x.s); })) return;
         ngay.push({ n: n, gio: gio });
       });
     } else {
