@@ -150,20 +150,19 @@
       '<div><p class="buoc">Giờ bạn chọn</p>' +
       '<p class="chon">' + esc(s.ngay.thu + ", ngày " + s.ngay.ngay) + "<em>từ " + s.gio.a + " đến " + s.gio.b + ", giờ Việt Nam</em></p>" +
       (ha
-        ? '<p class="cach">Chị Nguyễn Hà ở The Gift sẽ cùng bạn chốt lịch và hướng dẫn thanh toán phí tư vấn. Bạn gọi hoặc viết cho chị Hà, nhắc giờ bạn vừa chọn nhé.</p>' + lienHeHa()
+        ? '<p class="cach">Bạn để lại tên, email và số điện thoại bên cạnh, chị Nguyễn Hà ở The Gift sẽ gọi cho bạn để chốt lịch và hướng dẫn thanh toán phí tư vấn.</p>' + lienHeHa()
         : '<p class="cach">Bạn để lại vài dòng bên cạnh, tôi sẽ tự tay trả lời qua email để chốt giờ gặp, nơi gặp và cách thanh toán phí tư vấn.</p>') +
       "</div><div>" +
-      (ha ? '<p class="ghi">Nếu muốn, bạn để lại tên và email để tôi biết trước giờ bạn chọn.</p>' : "") +
       '<form id="gui" novalidate>' +
       '<div><label for="ten">Tên của bạn</label><input id="ten" name="ten" autocomplete="name" required></div>' +
       '<div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required></div>' +
-      '<div><label for="dt">Số điện thoại <span>(nếu bạn muốn)</span></label><input id="dt" name="dt" type="tel" autocomplete="tel" inputmode="tel"></div>' +
+      '<div><label for="dt">Số điện thoại' + (ha ? "" : " <span>(nếu bạn muốn)</span>") + '</label><input id="dt" name="dt" type="tel" autocomplete="tel" inputmode="tel"' + (ha ? " required" : "") + '></div>' +
       '<fieldset class="ht"><legend>Bạn muốn gặp thế nào?</legend>' +
       '<label><input type="radio" name="ht" value="online" checked> Online, qua Google Meet</label>' +
       '<label><input type="radio" name="ht" value="offline"> Gặp trực tiếp tại TP. Hồ Chí Minh</label></fieldset>' +
       '<div><label for="nhan">Điều bạn muốn tôi biết trước <span>(nếu có)</span></label><textarea id="nhan" name="nhan"></textarea></div>' +
       '<input class="bay" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-      '<div><button class="cta" type="submit"><em class="nut">' + (ha ? "Báo Yên giờ tôi chọn" : "Gửi lời hẹn") + '</em> <span>↗</span></button></div>' +
+      '<div><button class="cta" type="submit"><em class="nut">' + "Gửi lời hẹn" + '</em> <span>↗</span></button></div>' +
       '<p class="msg" aria-live="polite"></p></form></div>';
     if (RIENG && RIENG.n) p.querySelector("#ten").value = RIENG.n;
     p.querySelector("form").addEventListener("submit", gui);
@@ -181,6 +180,7 @@
       web: f.web.value, personal: !!RIENG
     };
     if (!data.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { msg.textContent = "Bạn kiểm tra giúp tôi tên và email nhé, thư trả lời cần một địa chỉ đúng để tìm tới bạn."; return; }
+    if (data.route === "ha" && data.phone.replace(/\D/g, "").length < 8) { msg.textContent = "Bạn để lại số điện thoại giúp tôi nhé, chị Hà sẽ gọi cho bạn qua số ấy."; return; }
     if (!API && !THU_XEM) { msg.textContent = "Sổ hẹn đang được nối, bạn thử lại sau ít phút nhé."; return; }
     btn.disabled = true;
     var cu = btn.innerHTML;
@@ -208,7 +208,7 @@
       '<p class="c-khi">' + esc(s.ngay.thu + ", ngày " + s.ngay.ngay) + "<br>từ " + s.gio.a + " đến " + s.gio.b + ", giờ Việt Nam</p>" +
       '<p class="c-noi">' + (data.mode === "online" ? "Gặp online qua Google Meet" : "Gặp trực tiếp tại TP. Hồ Chí Minh") + "</p></div>" +
       '<div class="loi">' + (ha
-        ? "<p>Tôi đã biết giờ bạn chọn. Giờ này thành của bạn khi chị Hà gọi lại xác nhận, nên bạn liên hệ chị ấy sớm nhé.</p>" + lienHeHa()
+        ? "<p>Tôi đã nhận lời hẹn của bạn. Chị Hà sẽ gọi cho bạn để xác nhận, và giờ này thành của bạn sau cuộc gọi ấy. Nếu muốn hỏi thêm trước đó, bạn cứ liên hệ chị nhé.</p>" + lienHeHa()
         : "<p>Tôi đã nhận lời hẹn của bạn. Tôi sẽ sớm viết cho bạn qua <b>" + esc(data.email) + "</b> để chốt giờ gặp, nơi gặp và cách thanh toán phí tư vấn.</p>" +
           "<p>Giờ này thành của bạn khi lá thư ấy tới, nên bạn để mắt tới hộp thư giúp tôi nhé, kể cả hộp thư quảng cáo.</p>") +
       '<p class="ky">Hẹn sớm gặp bạn.</p></div>';
