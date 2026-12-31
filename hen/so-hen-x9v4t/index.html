@@ -7,6 +7,7 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('set', { page_location: location.origin + location.pathname });
   gtag('js', new Date());
   /* trang riêng: chỉ gửi địa chỉ trần, giữ kín tên khách và mã sổ */
   gtag('config', 'G-NNE6620MNK', { page_location: location.origin + location.pathname });
