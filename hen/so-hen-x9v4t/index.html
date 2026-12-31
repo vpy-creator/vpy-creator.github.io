@@ -8,7 +8,8 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-NNE6620MNK');
+  /* trang riêng: chỉ gửi địa chỉ trần, giữ kín tên khách và mã sổ */
+  gtag('config', 'G-NNE6620MNK', { page_location: location.origin + location.pathname });
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
