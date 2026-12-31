@@ -50,9 +50,10 @@ window.TV = (function () {
   }
   function quaSom(s) { return s.start < Date.now() + SOM_NHAT; }
 
-  /* Link riêng: tên người nhận và danh sách giờ, gói thành một chuỗi base64url. */
+  /* Link riêng: tên người nhận, người chốt lịch (r: "yen" hoặc "ha"), giờ mở (s) và giờ hiện là đã bận (b),
+     gói thành một chuỗi base64url. */
   function goi(o) {
-    var s = JSON.stringify({ n: o.n || "", s: o.s || [] });
+    var s = JSON.stringify({ n: o.n || "", r: o.r === "ha" ? "ha" : "yen", s: o.s || [], b: o.b || [] });
     var b = btoa(unescape(encodeURIComponent(s)));
     return b.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
@@ -61,7 +62,8 @@ window.TV = (function () {
       var b = String(chuoi).replace(/-/g, "+").replace(/_/g, "/");
       while (b.length % 4) b += "=";
       var o = JSON.parse(decodeURIComponent(escape(atob(b))));
-      return { n: String(o.n || "").slice(0, 80), s: (o.s || []).filter(function (x) { return !!slot(x); }) };
+      var hop = function (a) { return (a || []).filter(function (x) { return !!slot(x); }); };
+      return { n: String(o.n || "").slice(0, 80), r: o.r === "ha" ? "ha" : "yen", s: hop(o.s), b: hop(o.b) };
     } catch (e) { return null; }
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }

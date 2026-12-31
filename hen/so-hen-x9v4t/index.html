@@ -41,9 +41,12 @@ html[data-mode="dark"]{--paper:#0F1D1A;--paper2:#182B27;--wall2:#213833;--ink:#E
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;min-width:92px;padding:6px 12px;border:1px solid var(--hair);background:var(--paper);color:var(--ink);font:500 15px/1.3 'Be Vietnam Pro',sans-serif;cursor:pointer;text-align:left}
 .chip small{display:block;font-size:11.5px;color:var(--soft);font-weight:400}
-.chip[aria-pressed="true"]{background:var(--block);color:var(--on-block);border-color:var(--block);box-shadow:3px 3px 0 var(--accent)}
-.chip[aria-pressed="true"] small{color:var(--on-block);opacity:.8}
-.chip.md{border-color:var(--soft)}
+.chip[data-st="mo"]{background:var(--block);color:var(--on-block);border-color:var(--block);box-shadow:3px 3px 0 var(--accent)}
+.chip[data-st="mo"] small{color:var(--on-block);opacity:.85}
+.chip[data-st="ban"]{border:1.5px dashed var(--ink);background:var(--paper2)}
+.chip.hoi small{color:var(--accent);font-weight:600}
+fieldset.ai{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+fieldset.ai legend{font-size:12.5px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--soft);margin-bottom:8px;padding:0;width:100%}
 .chip:disabled{cursor:default;color:var(--soft);border-style:dashed;background:repeating-linear-gradient(135deg,transparent 0 7px,var(--grid) 7px 9px)}
 .day-thanh{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:24px;padding:14px 16px;background:var(--paper2);border:1.5px solid var(--ink)}
 .day-thanh .dem{font-size:15px}
@@ -103,9 +106,12 @@ html[data-mode="dark"]{--paper:#0F1D1A;--paper2:#182B27;--wall2:#213833;--ink:#E
     <div class="pane" id="p-mo">
       <div class="hang">
         <div><label for="nguoi">Tên người nhận <span>(lời chào trên trang sẽ gọi tên này, có thể để trống)</span></label><input id="nguoi" autocomplete="off" placeholder="ví dụ: chị Lan"></div>
-        <label class="chk"><input type="checkbox" id="chi3" checked> Chỉ hiện thứ Ba, thứ Tư, thứ Bảy</label>
+        <fieldset class="ai"><legend>Ai chốt lịch với người này?</legend>
+          <label class="chk"><input type="radio" name="loi" value="yen" checked> Tôi tự chốt</label>
+          <label class="chk"><input type="radio" name="loi" value="ha"> Chị Nguyễn Hà, The Gift</label>
+        </fieldset>
       </div>
-      <p class="goi-y">Ô viền đậm là giờ thuộc lịch mặc định. Ô gạch chéo là lúc bạn đã có việc trên Google Calendar.</p>
+      <p class="goi-y">Chạm một lần để <b>mở</b> giờ cho người này, chạm lần nữa để giờ ấy hiện là <b>đã bận</b>, chạm lần thứ ba để bỏ. Ngày nào có giờ mở thì các giờ còn lại của ngày ấy tự hiện là đã bận. Ô gạch chéo là lúc bạn đã có việc trên Google Calendar; ô ghi "có lời hẹn" là giờ đã có người gửi lời hẹn.</p>
       <div class="lich" id="lich"></div>
       <div class="day-thanh">
         <span class="dem" id="dem">Chưa chọn giờ nào</span>
@@ -125,9 +131,10 @@ html[data-mode="dark"]{--paper:#0F1D1A;--paper2:#182B27;--wall2:#213833;--ink:#E
         <p class="goi-y" id="bao-chep" aria-live="polite"></p>
       </div>
       <div class="chung">
-        <p class="buoc">Link chung, lịch mặc định</p>
-        <code id="link-chung"></code>
-        <div class="nuts" style="display:flex;gap:10px;margin-top:10px"><button class="nut phu" id="chep-chung" type="button">Chép link chung</button></div>
+        <p class="buoc">Link chung, lịch mặc định (thứ Ba và thứ Tư buổi chiều, thứ Bảy buổi sáng)</p>
+        <p class="goi-y">Tôi tự chốt: <code id="link-chung"></code></p>
+        <p class="goi-y">Chị Hà chốt: <code id="link-chung-ha"></code></p>
+        <div class="nuts" style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="nut phu" id="chep-chung" type="button">Chép link chung, tôi tự chốt</button><button class="nut phu" id="chep-chung-ha" type="button">Chép link chung, chị Hà chốt</button></div>
       </div>
     </div>
 
@@ -181,12 +188,12 @@ html[data-mode="dark"]{--paper:#0F1D1A;--paper2:#182B27;--wall2:#213833;--ink:#E
   });
 
   /* ===== mở giờ cho một người ===== */
-  var chon = {}, ban = [];
+  var trang = {}, ban = [], daHoi = {};
+  var CHU = { "": function (s) { return "đến " + s.gio.b; }, mo: function () { return "mở"; }, ban: function () { return "hiện đã bận"; } };
   function ve() {
-    var chi3 = $("chi3").checked, lich = $("lich"), thangCu = "";
+    var lich = $("lich"), thangCu = "";
     lich.innerHTML = "";
     TV.cacNgay().forEach(function (n) {
-      if (chi3 && !TV.MAC_DINH[n.wd]) return;
       var gio = TV.GIO.map(function (g, k) { return TV.slot(n.key + "-" + k); }).filter(function (s) { return !TV.quaSom(s); });
       if (!gio.length) return;
       var th = "Tháng " + (+n.key.slice(4, 6)) + ", " + n.nam;
@@ -198,16 +205,20 @@ html[data-mode="dark"]{--paper:#0F1D1A;--paper2:#182B27;--wall2:#213833;--ink:#E
       gio.forEach(function (s) {
         var b = document.createElement("button");
         var bn = TV.trung(s, ban);
-        var md = (TV.MAC_DINH[n.wd] || []).indexOf(s.k) >= 0;
         b.type = "button";
-        b.className = "chip" + (md ? " md" : "");
-        b.innerHTML = s.gio.a + "<small>" + (bn ? "bận" : "đến " + s.gio.b) + "</small>";
-        if (bn) { b.disabled = true; delete chon[s.id]; }
-        b.setAttribute("aria-pressed", chon[s.id] ? "true" : "false");
+        function nhan() {
+          var st = trang[s.id] || "";
+          b.dataset.st = st;
+          b.className = "chip" + (daHoi[s.id] && !st ? " hoi" : "");
+          b.innerHTML = s.gio.a + "<small>" + (bn ? "lịch bận" : daHoi[s.id] && !st ? "có lời hẹn" : CHU[st](s)) + "</small>";
+        }
+        if (bn) { b.disabled = true; delete trang[s.id]; }
+        nhan();
         b.onclick = function () {
-          if (chon[s.id]) delete chon[s.id]; else chon[s.id] = 1;
-          b.setAttribute("aria-pressed", chon[s.id] ? "true" : "false");
-          dem();
+          var st = trang[s.id] || "";
+          st = st === "" ? "mo" : st === "mo" ? "ban" : "";
+          if (st) trang[s.id] = st; else delete trang[s.id];
+          nhan(); dem();
         };
         chips.appendChild(b);
       });
@@ -215,17 +226,19 @@ html[data-mode="dark"]{--paper:#0F1D1A;--paper2:#182B27;--wall2:#213833;--ink:#E
     });
     dem();
   }
+  function ds(st) { return Object.keys(trang).filter(function (k) { return trang[k] === st; }).sort(); }
+  function loi() { return document.querySelector('input[name="loi"]:checked').value; }
   function dem() {
-    var n = Object.keys(chon).length;
-    $("dem").textContent = n ? "Đã chọn " + n + " giờ" : "Chưa chọn giờ nào";
+    var n = ds("mo").length;
+    $("dem").textContent = n ? "Đã mở " + n + " giờ" + (ds("ban").length ? ", thêm vài giờ hiện đã bận" : "") : "Chưa mở giờ nào";
     $("tao").disabled = !n;
     $("ket").hidden = true;
   }
-  $("chi3").onchange = ve;
   $("nguoi").oninput = function () { $("ket").hidden = true; };
-  $("bo").onclick = function () { chon = {}; ve(); };
+  document.querySelectorAll('input[name="loi"]').forEach(function (r) { r.onchange = function () { $("ket").hidden = true; }; });
+  $("bo").onclick = function () { trang = {}; ve(); };
   $("tao").onclick = function () {
-    var link = TRANG + "?l=" + TV.goi({ n: $("nguoi").value.trim(), s: Object.keys(chon).sort() });
+    var link = TRANG + "?l=" + TV.goi({ n: $("nguoi").value.trim(), r: loi(), s: ds("mo"), b: ds("ban") });
     $("link").value = link; $("xem").href = link; $("ket").hidden = false; $("bao-chep").textContent = "";
     $("ket").scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
@@ -239,11 +252,22 @@ html[data-mode="dark"]{--paper:#0F1D1A;--paper2:#182B27;--wall2:#213833;--ink:#E
     $("chia").onclick = function () { navigator.share({ title: "Lịch hẹn với Phi Yên", url: $("link").value }).catch(function () {}); };
   }
   $("link-chung").textContent = TRANG;
-  $("chep-chung").onclick = function () { var b = this; chep(TRANG, function (t) { b.textContent = t; setTimeout(function () { b.textContent = "Chép link chung"; }, 1800); }); };
+  $("link-chung-ha").textContent = TRANG + "?r=ha";
+  [["chep-chung", TRANG], ["chep-chung-ha", TRANG + "?r=ha"]].forEach(function (x) {
+    var b = $(x[0]), cu = b.textContent;
+    b.onclick = function () { chep(x[1], function (t) { b.textContent = t; setTimeout(function () { b.textContent = cu; }, 1800); }); };
+  });
 
   ve();
-  if (API) fetch(API + "?action=busy&_=" + Date.now()).then(function (r) { return r.json(); })
-    .then(function (r) { if (r && r.ok) { ban = r.busy; ve(); } }).catch(function () {});
+  if (API) {
+    fetch(API + "?action=busy&_=" + Date.now()).then(function (r) { return r.json(); })
+      .then(function (r) { if (r && r.ok) { ban = r.busy; ve(); } }).catch(function () {});
+    post({ action: "list" }).then(function (r) {
+      if (!r || !r.ok) return;
+      r.rows.forEach(function (x) { if (!x.eventId) daHoi[x.slot] = 1; });
+      ve();
+    }).catch(function () {});
+  }
 
   /* ===== lời hẹn đã đến ===== */
   var NHAN_TT = { "moi": ["Mới", "moi"], "da-duyet": ["Đã có thư nháp", "xong"], "co-lich": ["Đã có lịch", "xong"] };

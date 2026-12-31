@@ -9,6 +9,8 @@
   var THU_XEM = /[?&]thu=1\b/.test(location.search);
   var q = new URLSearchParams(location.search);
   var RIENG = q.get("l") ? TV.mo(q.get("l")) : null;
+  /* Người chốt lịch do Yên chọn khi tạo link: "yen" (Yên tự chốt) hoặc "ha" (chị Nguyễn Hà, The Gift). */
+  var LOI = RIENG ? RIENG.r : (q.get("r") === "ha" ? "ha" : "yen");
   var HA = {
     ten: "chị Nguyễn Hà", noi: "The Gift",
     dt: "0933 34 1982", tel: "+84933341982", email: "info@gift-truth.com",
@@ -16,7 +18,7 @@
   };
 
   var goc = document.getElementById("so-lich");
-  var state = { ngay: [], chonNgay: null, chon: null, loi: "yen" };
+  var state = { ngay: [], chonNgay: null, chon: null };
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function lang(text, cho) {
@@ -27,9 +29,7 @@
   /* lời chào trên link riêng */
   if (RIENG) {
     var h = document.getElementById("tieu-de-so");
-    if (h) h.textContent = RIENG.n ? "Những giờ tôi mở riêng cho " + RIENG.n : "Những giờ tôi mở riêng cho bạn";
-    var dan = document.getElementById("dan-so");
-    if (dan) dan.textContent = "Lịch dưới đây tôi mở riêng cho bạn. Bạn chọn giờ hợp với mình nhất, rồi chọn cách chốt lịch ngay bên dưới nhé.";
+    if (h) h.textContent = RIENG.n ? "Những giờ tôi để dành cho " + RIENG.n : "Những giờ tôi để dành cho bạn";
   }
 
   function taiBan() {
@@ -43,12 +43,19 @@
   function dungLich(ban) {
     var ngay = [];
     if (RIENG) {
-      var m = {};
-      RIENG.s.slice().sort().forEach(function (id) {
-        var s = TV.slot(id);
-        if (TV.quaSom(s) || TV.trung(s, ban)) return;
-        if (!m[s.ngay.key]) { m[s.ngay.key] = { n: s.ngay, gio: [] }; ngay.push(m[s.ngay.key]); }
-        m[s.ngay.key].gio.push({ s: s, mo: true });
+      /* Ngày nào có giờ Yên mở hoặc giờ Yên đánh dấu bận thì hiện cả ngày;
+         trong ngày ấy, giờ nào Yên không mở đều hiện là đã bận. */
+      var mo = {}, ngayKey = {};
+      RIENG.s.forEach(function (id) { mo[id] = 1; ngayKey[id.slice(0, 8)] = 1; });
+      RIENG.b.forEach(function (id) { ngayKey[id.slice(0, 8)] = 1; });
+      Object.keys(ngayKey).sort().forEach(function (k) {
+        var n = TV.ngayCuaKey(k);
+        var gio = TV.GIO.map(function (g, i) {
+          var s = TV.slot(k + "-" + i);
+          return { s: s, mo: !!mo[s.id] && !TV.quaSom(s) && !TV.trung(s, ban) };
+        });
+        if (gio.every(function (x) { return TV.quaSom(x.s); })) return;
+        ngay.push({ n: n, gio: gio });
       });
     } else {
       TV.cacNgay().forEach(function (n) {
@@ -69,7 +76,7 @@
     lang("Tôi đang mở sổ lịch", true);
     taiBan().then(function (ban) {
       state.ngay = dungLich(ban);
-      if (!state.ngay.length) {
+      if (!state.ngay.length || (RIENG && !state.ngay.some(function (d) { return d.gio.some(function (x) { return x.mo; }); }))) {
         lang(RIENG
           ? "Những giờ tôi mở cho bạn đã trôi qua hoặc vừa có người giữ. Bạn nhắn cho tôi một lời, tôi sẽ mở giờ mới cho bạn nhé."
           : "Những giờ sắp tới đều đã kín. Bạn ghé lại sau ít hôm nhé.");
@@ -115,9 +122,9 @@
       luoi.innerHTML = "";
       d.gio.forEach(function (x) {
         var b = el("button", x.mo ? null : "kin",
-          "<b>" + x.s.gio.a + "</b><small>" + (x.mo ? "đến " + x.s.gio.b : "đã kín") + "</small>");
+          "<b>" + x.s.gio.a + "</b><small>" + (x.mo ? "đến " + x.s.gio.b : "đã bận") + "</small>");
         b.type = "button";
-        if (!x.mo) { b.disabled = true; b.setAttribute("aria-label", x.s.gio.a + ", đã kín"); }
+        if (!x.mo) { b.disabled = true; b.setAttribute("aria-label", x.s.gio.a + ", đã bận"); }
         else {
           b.setAttribute("aria-pressed", "false");
           b.addEventListener("click", function () {
@@ -138,40 +145,27 @@
   }
 
   function moPhieu(p) {
-    var s = state.chon;
+    var s = state.chon, ha = LOI === "ha";
     p.innerHTML =
       '<div><p class="buoc">Giờ bạn chọn</p>' +
       '<p class="chon">' + esc(s.ngay.thu + ", ngày " + s.ngay.ngay) + "<em>từ " + s.gio.a + " đến " + s.gio.b + ", giờ Việt Nam</em></p>" +
-      '<p class="cach">Bạn có thể gặp tôi online qua Google Meet, hoặc gặp trực tiếp tại TP. Hồ Chí Minh. Cả hai cách đều là một buổi riêng, chỉ có bạn và tôi.</p></div>' +
-      "<div>" +
-      '<p class="buoc">Bạn muốn chốt lịch với ai?</p>' +
-      '<div class="loi-chon" role="radiogroup" aria-label="Cách chốt lịch">' +
-      '<label class="the"><input type="radio" name="loi" value="yen" checked><span><b>Viết thẳng cho tôi</b>' +
-      "<small>Tôi đọc lời hẹn của bạn, rồi tự tay trả lời qua email: giờ gặp, nơi gặp hoặc phòng Google Meet, và cách thanh toán phí tư vấn.</small></span></label>" +
-      '<label class="the"><input type="radio" name="loi" value="ha"><span><b>Qua chị Nguyễn Hà, The Gift</b>' +
-      "<small>Chị Hà cùng bạn xác nhận giờ hẹn và hướng dẫn thanh toán phí tư vấn. Gặp trực tiếp thì chúng ta gặp nhau ở The Gift, Galleria.</small></span></label>" +
-      "</div>" +
-      '<div class="ha-o" hidden>' + lienHeHa() + '<p class="ghi">Bạn gọi hoặc viết cho chị Hà để chốt lịch nhé. Nếu muốn, bạn để lại tên dưới đây để tôi biết trước giờ bạn chọn.</p></div>' +
+      (ha
+        ? '<p class="cach">Chị Nguyễn Hà ở The Gift sẽ cùng bạn chốt lịch và hướng dẫn thanh toán phí tư vấn. Bạn gọi hoặc viết cho chị Hà, nhắc giờ bạn vừa chọn nhé.</p>' + lienHeHa()
+        : '<p class="cach">Bạn để lại vài dòng bên cạnh, tôi sẽ tự tay trả lời qua email để chốt giờ gặp, nơi gặp và cách thanh toán phí tư vấn.</p>') +
+      "</div><div>" +
+      (ha ? '<p class="ghi">Nếu muốn, bạn để lại tên và email để tôi biết trước giờ bạn chọn.</p>' : "") +
       '<form id="gui" novalidate>' +
       '<div><label for="ten">Tên của bạn</label><input id="ten" name="ten" autocomplete="name" required></div>' +
-      '<div><label for="email">Email <span>(thư trả lời sẽ đến đây)</span></label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required></div>' +
-      '<div><label for="dt">Số điện thoại <span>(không bắt buộc)</span></label><input id="dt" name="dt" type="tel" autocomplete="tel" inputmode="tel"></div>' +
+      '<div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required></div>' +
+      '<div><label for="dt">Số điện thoại <span>(nếu bạn muốn)</span></label><input id="dt" name="dt" type="tel" autocomplete="tel" inputmode="tel"></div>' +
       '<fieldset class="ht"><legend>Bạn muốn gặp thế nào?</legend>' +
       '<label><input type="radio" name="ht" value="online" checked> Online, qua Google Meet</label>' +
-      '<label><input type="radio" name="ht" value="offline"> Gặp trực tiếp</label></fieldset>' +
-      '<div><label for="nhan">Bạn muốn tôi biết trước điều gì? <span>(không bắt buộc)</span></label><textarea id="nhan" name="nhan"></textarea></div>' +
+      '<label><input type="radio" name="ht" value="offline"> Gặp trực tiếp tại TP. Hồ Chí Minh</label></fieldset>' +
+      '<div><label for="nhan">Điều bạn muốn tôi biết trước <span>(nếu có)</span></label><textarea id="nhan" name="nhan"></textarea></div>' +
       '<input class="bay" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-      '<div><button class="cta" type="submit"><em class="nut">Gửi lời hẹn cho Yên</em> <span>↗</span></button></div>' +
+      '<div><button class="cta" type="submit"><em class="nut">' + (ha ? "Báo Yên giờ tôi chọn" : "Gửi lời hẹn") + '</em> <span>↗</span></button></div>' +
       '<p class="msg" aria-live="polite"></p></form></div>';
     if (RIENG && RIENG.n) p.querySelector("#ten").value = RIENG.n;
-    p.querySelectorAll('input[name="loi"]').forEach(function (r) {
-      r.addEventListener("change", function () {
-        state.loi = r.value;
-        p.querySelector(".ha-o").hidden = r.value !== "ha";
-        p.querySelector(".nut").textContent = r.value === "ha" ? "Báo Yên giờ tôi chọn" : "Gửi lời hẹn cho Yên";
-      });
-    });
-    state.loi = "yen";
     p.querySelector("form").addEventListener("submit", gui);
     p.hidden = false;
     p.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -181,7 +175,7 @@
     e.preventDefault();
     var f = e.target, btn = f.querySelector("button"), msg = f.querySelector(".msg");
     var data = {
-      action: "request", slot: state.chon.id, route: state.loi,
+      action: "request", slot: state.chon.id, route: LOI,
       mode: f.querySelector('input[name="ht"]:checked').value,
       name: f.ten.value.trim(), email: f.email.value.trim(), phone: f.dt.value.trim(), note: f.nhan.value.trim(),
       web: f.web.value, personal: !!RIENG
@@ -212,11 +206,11 @@
       '<div class="thiep"><p class="c-top">Lời hẹn của bạn</p>' +
       '<p class="c-ten">Buổi tư vấn riêng</p>' +
       '<p class="c-khi">' + esc(s.ngay.thu + ", ngày " + s.ngay.ngay) + "<br>từ " + s.gio.a + " đến " + s.gio.b + ", giờ Việt Nam</p>" +
-      '<p class="c-noi">' + (data.mode === "online" ? "Gặp online qua Google Meet" : "Gặp trực tiếp") + (ha ? ", chốt lịch qua chị Nguyễn Hà" : "") + "</p></div>" +
+      '<p class="c-noi">' + (data.mode === "online" ? "Gặp online qua Google Meet" : "Gặp trực tiếp tại TP. Hồ Chí Minh") + "</p></div>" +
       '<div class="loi">' + (ha
-        ? "<p>Tôi đã ghi lại giờ bạn chọn. Bước tiếp theo, bạn gọi hoặc viết cho chị Nguyễn Hà để chốt lịch và thanh toán phí tư vấn nhé. Giờ này chỉ thật sự là của bạn khi chị Hà xác nhận với bạn.</p>" + lienHeHa()
-        : "<p>Tôi đã nhận lời hẹn của bạn. Trong thời gian sớm nhất, tôi sẽ tự tay viết cho bạn qua <b>" + esc(data.email) + "</b> để xác nhận giờ gặp, nơi gặp và cách thanh toán phí tư vấn.</p>" +
-          "<p>Giờ này chỉ thật sự là của bạn khi lá thư ấy tới, nên bạn để mắt tới hộp thư giúp tôi nhé, kể cả hộp thư quảng cáo.</p>") +
+        ? "<p>Tôi đã biết giờ bạn chọn. Giờ này thành của bạn khi chị Hà gọi lại xác nhận, nên bạn liên hệ chị ấy sớm nhé.</p>" + lienHeHa()
+        : "<p>Tôi đã nhận lời hẹn của bạn. Tôi sẽ sớm viết cho bạn qua <b>" + esc(data.email) + "</b> để chốt giờ gặp, nơi gặp và cách thanh toán phí tư vấn.</p>" +
+          "<p>Giờ này thành của bạn khi lá thư ấy tới, nên bạn để mắt tới hộp thư giúp tôi nhé, kể cả hộp thư quảng cáo.</p>") +
       '<p class="ky">Hẹn sớm gặp bạn.</p></div>';
     goc.appendChild(box);
     document.getElementById("dat").scrollIntoView({ behavior: "smooth", block: "start" });
