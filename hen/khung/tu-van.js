@@ -192,7 +192,9 @@
     p.then(function (res) {
       if (res && res.ok) { xong(data); return; }
       btn.disabled = false; btn.innerHTML = cu;
-      msg.textContent = res && res.error === "invalid"
+      msg.textContent = res && res.error === "taken"
+        ? "Giờ này vừa có người giữ mất rồi. Bạn chọn giúp tôi một giờ khác nhé."
+        : res && res.error === "invalid"
         ? "Bạn kiểm tra giúp tôi tên, email và giờ đã chọn nhé."
         : "Lời hẹn chưa đi được, có lẽ đường truyền đang chập chờn. Bạn bấm gửi lại giúp tôi nhé.";
     }).catch(function () { btn.disabled = false; btn.innerHTML = cu; msg.textContent = "Lời hẹn chưa đi được, có lẽ đường truyền đang chập chờn. Bạn bấm gửi lại giúp tôi nhé."; });
@@ -208,9 +210,9 @@
       '<p class="c-khi">' + esc(s.ngay.thu + ", ngày " + s.ngay.ngay) + "<br>từ " + s.gio.a + " đến " + s.gio.b + ", giờ Việt Nam</p>" +
       '<p class="c-noi">' + (data.mode === "online" ? "Gặp online qua Google Meet" : "Gặp trực tiếp tại TP. Hồ Chí Minh") + "</p></div>" +
       '<div class="loi">' + (ha
-        ? "<p>Tôi đã nhận lời hẹn của bạn. Chị Hà sẽ gọi cho bạn để xác nhận, và giờ này thành của bạn sau cuộc gọi ấy. Nếu muốn hỏi thêm trước đó, bạn cứ liên hệ chị nhé.</p>" + lienHeHa()
+        ? "<p>Tôi đã nhận lời hẹn của bạn. Giờ này đang được tạm giữ cho bạn, và chị Hà sẽ gọi để xác nhận. Nếu muốn hỏi thêm trước đó, bạn cứ liên hệ chị nhé.</p>" + lienHeHa()
         : "<p>Tôi đã nhận lời hẹn của bạn. Tôi sẽ sớm viết cho bạn qua <b>" + esc(data.email) + "</b> để chốt giờ gặp, nơi gặp và cách thanh toán phí tư vấn.</p>" +
-          "<p>Giờ này thành của bạn khi lá thư ấy tới, nên bạn để mắt tới hộp thư giúp tôi nhé, kể cả hộp thư quảng cáo.</p>") +
+          "<p>Giờ này đang được tạm giữ cho bạn và sẽ chắc chắn khi lá thư ấy tới, nên bạn để mắt tới hộp thư giúp tôi nhé, kể cả hộp thư quảng cáo.</p>") +
       '<p class="ky">Hẹn sớm gặp bạn.</p></div>';
     goc.appendChild(box);
     document.getElementById("dat").scrollIntoView({ behavior: "smooth", block: "start" });

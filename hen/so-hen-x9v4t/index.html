@@ -112,7 +112,7 @@ fieldset.ai legend{font-size:12.5px;font-weight:600;letter-spacing:1.2px;text-tr
           <label class="chk"><input type="radio" name="loi" value="ha"> Chị Nguyễn Hà, The Gift</label>
         </fieldset>
       </div>
-      <p class="goi-y">Chạm một lần để <b>mở</b> giờ cho người này, chạm lần nữa để giờ ấy hiện là <b>đã bận</b>, chạm lần thứ ba để bỏ. Ngày nào có giờ mở thì các giờ còn lại của ngày ấy tự hiện là đã bận. Giờ nào bạn cũng mở được: ghi chú "lịch có việc" hay "có lời hẹn" chỉ để bạn đối chiếu. Riêng buổi tư vấn đã chốt qua sổ này thì ô gạch chéo, để hai người khỏi trùng giờ.</p>
+      <p class="goi-y">Chạm một lần để <b>mở</b> giờ cho người này, chạm lần nữa để giờ ấy hiện là <b>đã bận</b>, chạm lần thứ ba để bỏ. Ngày nào có giờ mở thì các giờ còn lại của ngày ấy tự hiện là đã bận. Giờ nào bạn cũng mở được: ghi chú "lịch có việc" hay "có lời hẹn" chỉ để bạn đối chiếu. Riêng giờ khách đã đặt hoặc đã chốt qua sổ này thì ô gạch chéo, để hai người khỏi trùng giờ.</p>
       <div class="lich" id="lich"></div>
       <div class="day-thanh">
         <span class="dem" id="dem">Chưa chọn giờ nào</span>
@@ -211,7 +211,7 @@ fieldset.ai legend{font-size:12.5px;font-weight:600;letter-spacing:1.2px;text-tr
           var st = trang[s.id] || "";
           b.dataset.st = st;
           b.className = "chip" + (daHoi[s.id] && !st ? " hoi" : "");
-          b.innerHTML = s.gio.a + "<small>" + (daChot ? "đã hẹn tư vấn" : daHoi[s.id] && !st ? "có lời hẹn" : viec && !st ? "lịch có việc" : CHU[st](s)) + "</small>";
+          b.innerHTML = s.gio.a + "<small>" + (daChot ? "khách đã giữ" : daHoi[s.id] && !st ? "có lời hẹn" : viec && !st ? "lịch có việc" : CHU[st](s)) + "</small>";
         }
         if (daChot) { b.disabled = true; delete trang[s.id]; }
         nhan();
@@ -294,13 +294,13 @@ fieldset.ai legend{font-size:12.5px;font-weight:600;letter-spacing:1.2px;text-tr
       box.innerHTML =
         "<h3>" + esc(r.ten) + "</h3>" +
         '<p class="khi">' + (s ? esc(s.ngay.thu + ", ngày " + s.ngay.ngay + "/" + s.ngay.nam + ", từ " + s.gio.a + " đến " + s.gio.b) : esc(r.slot)) + "</p>" +
-        '<div class="nhan-the"><span class="' + tt[1] + '">' + esc(tt[0]) + "</span><span>" + (r.loi === "ha" ? "Qua chị Hà" : "Viết cho Yên") + "</span><span>" + (r.hinhThuc === "offline" ? "Gặp trực tiếp" : "Online") + "</span><span>" + esc(r.nguon || "") + "</span></div>" +
+        '<div class="nhan-the"><span class="' + tt[1] + '">' + esc(tt[0]) + "</span>" + (r.giuCho ? "<span>Đang tạm giữ trên lịch</span>" : "") + "<span>" + (r.loi === "ha" ? "Qua chị Hà" : "Viết cho Yên") + "</span><span>" + (r.hinhThuc === "offline" ? "Gặp trực tiếp" : "Online") + "</span><span>" + esc(r.nguon || "") + "</span></div>" +
         '<p class="tt"><a href="mailto:' + esc(r.email) + '">' + esc(r.email) + "</a>" + (r.dienThoai ? ' &nbsp; <a href="tel:' + esc(r.dienThoai.replace(/\s/g, "")) + '">' + esc(r.dienThoai) + "</a>" : "") + "</p>" +
         (r.nhan ? '<p class="ln">' + esc(r.nhan) + "</p>" : "") +
         '<div class="tac"><select aria-label="Hình thức gặp"><option value="online">Online, Google Meet</option><option value="offline">Gặp trực tiếp</option></select>' +
         (r.loi !== "ha" ? '<button class="nut" data-a="approve" type="button">' + (r.draftId ? "Tạo thêm thư nháp" : "Duyệt, tạo thư nháp") + "</button>" : "") +
-        (r.eventId ? "" : '<button class="nut' + (r.loi !== "ha" ? " phu" : "") + '" data-a="calendar" type="button">Tạo lịch và Google Meet</button>') +
-        '<button class="nut phu" data-a="an" type="button">Ẩn</button></div>' +
+        (r.eventId ? "" : '<button class="nut' + (r.loi !== "ha" ? " phu" : "") + '" data-a="calendar" type="button">' + (r.giuCho ? "Xác nhận lịch, tạo Google Meet" : "Tạo lịch và Google Meet") + "</button>") +
+        '<button class="nut phu" data-a="an" type="button">' + (r.giuCho ? "Bỏ, nhả giờ" : "Ẩn") + "</button></div>" +
         '<div class="lk">' +
         (r.draftId ? '<a href="https://mail.google.com/mail/u/0/#drafts" target="_blank" rel="noopener">Mở thư nháp trong Gmail</a>' : "") +
         (r.eventLink ? '<a href="' + esc(r.eventLink) + '" target="_blank" rel="noopener">Mở sự kiện trên Calendar</a>' : "") +
